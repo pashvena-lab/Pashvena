@@ -228,7 +228,7 @@ async function adminBanners(){
   const active=BNA.filter(b=>b.active!==false).length;
   $("#atab").innerHTML=`<div class="acard" style="max-width:820px"><h3>Posters at the top of the website</h3>
     <p style="font-size:14px;color:#4d3c36">Add offer and deal posters. They show at the very top of pashvena.com, change by themselves every few seconds, and customers can swipe left and right. Best size: <b>1600 × 900</b> (landscape, 16:9). Keep important text away from the edges.</p>
-    <p style="font-size:13px;color:var(--muted);margin-top:6px">${BNA.length?`${active} of ${BNA.length} poster${BNA.length>1?"s":""} showing on the website.`:"No posters yet. Tap <b>+ Add poster</b>."}</p></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:6px">${BNA.length?`${active} of ${BNA.length} poster${BNA.length>1?"s":""} showing on the website.`:"The website is showing 3 built-in Pashvena posters (new arrival suit, design your own, made in Kashmir). As soon as you add your own poster here, yours replace them."}</p></div>
   <div class="bnlist">${BNA.map((b,i)=>`<div class="acard bnrow ${b.active===false?"off":""}">
     <div class="pv">${BNIMG[b.id]?`<img src="${esc(BNIMG[b.id])}" alt="">`:'<small class="note">No image</small>'}</div>
     <div class="f"><div><span class="bnnum">${i+1}</span><b>${b.active===false?"Hidden":"Showing"}</b></div>

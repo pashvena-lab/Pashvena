@@ -222,8 +222,10 @@ async function bnrGetDoc(id){
   if(Backend.live){try{const{fs:e,db:t}=Backend.fb,a=await e.getDoc(e.doc(t,"settings",id));return a.exists()?a.data():null}catch(e){return null}}
   return (demo.col("settings")??[]).find(e=>e.id===id)||null}
 let BANNERS=[],BNR_I=0,BNR_T=null;
+/* Built-in posters, shown until the first poster is saved in /admin → Banners */
+const DEFAULT_BANNERS=[{id:"d1",title:"New arrival: Embroidered 3-piece suit, ₹6,999",link:"cat:Suit",img:"/img/banners/new-arrival-suit.jpg"},{id:"d2",title:"Your design. Pashvena craft. Design your own",link:"custom",img:"/img/banners/design-your-own.jpg"},{id:"d3",title:"Made in Kashmir: suits, shawls, stoles and pherans",link:"cat:All",img:"/img/banners/made-in-kashmir.jpg"}];
 async function loadBanners(){
-  try{const idx=await bnrGetDoc("banners");const list=((idx&&idx.list)||[]).filter(b=>b.active!==false);
+  try{const idx=await bnrGetDoc("banners");if(!idx){BANNERS=DEFAULT_BANNERS.slice();renderBanners();return}const list=((idx&&idx.list)||[]).filter(b=>b.active!==false);
     const imgs=await Promise.all(list.map(b=>bnrGetDoc("bnr_"+b.id).then(d=>d&&d.img).catch(()=>null)));
     BANNERS=list.map((b,i)=>({...b,img:imgs[i]})).filter(b=>b.img);}catch(e){console.warn("banners",e);BANNERS=[]}
   renderBanners()}
