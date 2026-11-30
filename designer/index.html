@@ -245,7 +245,7 @@ function collImg(p){return(((p&&p.colors)||[]).flatMap(c=>c.media||[]).find(m=>m
 function collById(id){return COLLS.find(c=>c.id===id)}
 function collTitle(c){c=typeof c==="string"?collById(c.replace(/^C:/,"")):c;return c?(c.name+(c.by?" by "+c.by:"")):"Collection"}
 function myColls(){const me=(Backend.user?.email||"").toLowerCase(),des=typeof IS_DES==="function"&&IS_DES();return COLLS.filter(c=>c.active!==false&&(!des||(c.owners||[]).includes(me)))}
-function collPickHTML(){const L=myColls();if(!L.length)return"";return `<label>Collection <small>(optional)</small><select name="coll"><option value="">None</option>${L.map(c=>`<option value="${esc(c.id)}" ${W&&W.coll===c.id?"selected":""}>${esc(collTitle(c))}</option>`).join("")}</select></label>`}
+function collPickHTML(){const L=myColls();if(!L.length)return"";if(W&&W.coll===undefined&&IS_DES())W.coll=L[0].id;return `<label>Collection <small>(optional)</small><select name="coll"><option value="">None</option>${L.map(c=>`<option value="${esc(c.id)}" ${W&&W.coll===c.id?"selected":""}>${esc(collTitle(c))}</option>`).join("")}</select></label>`}
 
 loadColls();
 </script>
