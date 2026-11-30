@@ -306,6 +306,7 @@ function renderCatCircles(){
 .collcard .tx i{font-style:italic;color:#9a7a3c;font-size:14px}
 .collcard .tx small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
 @media (min-width:700px){.collcard{flex-basis:300px}}
+.collpage .collrow{flex-wrap:wrap;overflow:visible}.collpage .collcard{flex:0 0 calc(50% - 6px);max-width:none}@media (min-width:700px){.collpage .collcard{flex-basis:calc(33.3% - 8px)}}
 .pd-coll{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:5px 10px;border-radius:999px;background:var(--cream);color:var(--maroon);font-size:13px;border:1px solid var(--line);cursor:pointer}
 </style>
 <script>
@@ -330,7 +331,8 @@ function renderColls(){const h=document.getElementById("colls");if(!h)return;con
   if(h._k!==html){h._k=html;h.innerHTML=html}}
 (function(){const m=document.getElementById("main"),c=document.getElementById("catc");if(m&&!document.getElementById("colls")){const d=document.createElement("div");d.id="colls";d.className="colls";c&&c.nextSibling?m.insertBefore(d,c.nextSibling):m.insertBefore(d,m.firstChild)}
   const r0=render;render=function(){const x=r0.apply(this,arguments);try{renderColls()}catch(e){console.warn(e)}return x};
-  loadColls().then(()=>{if(COLLS.length)render()})})();
+  const page=/^\/collections/i.test(location.pathname);if(page)document.body.classList.add("collpage");
+  loadColls().then(()=>{if(COLLS.length)render();if(page){const go2=()=>{const h=document.getElementById("colls");if(h&&h.firstChild){window.scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:"smooth"})}else setTimeout(go2,400)};setTimeout(go2,600)}})})();
 </script>
 
 <script>
