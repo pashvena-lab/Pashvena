@@ -393,4 +393,16 @@ function openCollections(){renderCollSec();go("collsec")}
   return L.filter(e=>!(k.has(String(e.key).toLowerCase())||(!e.items.length&&nm.has(String(e.name||"").trim().toLowerCase()))))}})();
 </script>
 <style>body:not(.collpage) #colls{display:none!important}</style>
+<script>
+/* Designers and Collections are their own pages (from the menu), not sections at the bottom of home */
+(function(){const g0=go;go=function(e){const b=document.body;b.classList.toggle("vw-des",e==="designer");b.classList.toggle("vw-colls",e==="collsec");
+  const x=g0.apply(this,arguments);if(e==="designer"||e==="collsec")window.scrollTo({top:0});return x};
+  if(/^#designer/.test(location.hash))document.body.classList.add("vw-des");if(/^#collsec/.test(location.hash))document.body.classList.add("vw-colls");
+  window.addEventListener("hashchange",()=>{if(!/^#(designer|collsec)/.test(location.hash))document.body.classList.remove("vw-des","vw-colls")})})();
+</script>
+<style>
+body:not(.vw-des) #designer{display:none!important}
+body:not(.vw-colls) #collsec{display:none!important}
+body.vw-des #main>*:not(#designer),body.vw-colls #main>*:not(#collsec){display:none!important}
+</style>
 </body></html>
