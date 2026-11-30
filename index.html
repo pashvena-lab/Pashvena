@@ -392,4 +392,5 @@ function openCollections(){renderCollSec();go("collsec")}
   C.forEach(c=>{(c.keys||[]).forEach(x=>k.add(String(x).toLowerCase()));(c.owners||[]).forEach(x=>k.add(String(x).toLowerCase()));c.by&&nm.add(c.by.trim().toLowerCase())});
   return L.filter(e=>!(k.has(String(e.key).toLowerCase())||(!e.items.length&&nm.has(String(e.name||"").trim().toLowerCase()))))}})();
 </script>
+<style>body:not(.collpage) #colls{display:none!important}</style>
 </body></html>
