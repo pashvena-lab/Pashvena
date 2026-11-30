@@ -287,7 +287,7 @@ async function adminCollections(){
   const cnt=c=>PRODUCTS.filter(p=>p.coll===c.id).length,live=c=>PRODUCTS.filter(p=>p.coll===c.id&&isLive(p)).length;
   $("#atab").innerHTML=`<div class="acard" style="max-width:860px"><h3>📚 Collections</h3>
     <p style="font-size:14px;color:#4d3c36">Curated sets shown on the website, for example <b>"Winter Edit"</b> by <b>Chandni</b>. Customers see a <b>Collections</b> row on the home page and can open each one.</p>
-    <p style="font-size:13px;color:var(--muted);margin-top:6px"><b>Collectors:</b> add the person in <b>🎨 Designers</b> (name + email) so they can log in at <b>pashvena.com/designer</b>. Then tick them as an owner of a collection here. When they upload a product they can choose that collection, and it comes to you for approval like any designer product. You can also put any product into a collection yourself when you add or edit it.</p></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:6px"><b>Collectors:</b> they create a login at <b>pashvena.com/collection</b>, and their request appears in <b>🔔 Waiting for access</b> above. Approve them and they get their own collection. Their uploads come to you for approval like any designer product. You can also put any product into a collection yourself when you add or edit it.</p></div>
   <div class="collad">${COLLS.length?COLLS.map((c,i)=>`<div class="acard row ${c.active===false?"off":""}">
     <div class="cvr">${(c.cover||(PRODUCTS.find(p=>p.coll===c.id)&&collImg(PRODUCTS.find(p=>p.coll===c.id))))?`<img src="${esc(c.cover||collImg(PRODUCTS.find(p=>p.coll===c.id)))}" alt="">`:"🧺"}</div>
     <div class="f">
@@ -359,8 +359,9 @@ async function collCardOnDesigners(){if(!COLLS.length)await loadColls();const t=
 /* Admin: approve access requests from pashvena.com/designer */
 var ACCREQS=[];
 function accLogin(e){return String(e||"").replace(/@pashvena\.com$/,"")}
-(function(){const ad0=adminDesigners;adminDesigners=function(){const x=ad0.apply(this,arguments);try{accCardOnDesigners()}catch(e){console.warn(e)}return x}})();
-function accCardOnDesigners(){const t=$("#atab");if(!t||adminTab!=="designers")return;let c=document.getElementById("acccard");if(c)c.remove();
+(function(){const ad0=adminDesigners;let last=0;adminDesigners=function(){const x=ad0.apply(this,arguments);try{accCardOnDesigners()}catch(e){console.warn(e)}
+  if(Date.now()-last>15e3){last=Date.now();Backend.listRequests(!0).then(L=>{ACCREQS=(L||[]).filter(e=>"access"===e.type);accCardOnDesigners()}).catch(e=>console.warn("access reqs",e))}return x}})();
+function accCardOnDesigners(){const t=$("#atab");if(!t||!["designers","collections"].includes(adminTab))return;let c=document.getElementById("acccard");if(c)c.remove();
   const L=(ACCREQS||[]).filter(r=>r.status==="New"&&!(TEAM.emails||[]).includes(r.email)).sort((a,b)=>(b.created||0)-(a.created||0));
   c=document.createElement("div");c.className="acard";c.id="acccard";c.style.borderLeft="4px solid var(--gold)";
   c.innerHTML=`<h3>🔔 Waiting for access ${L.length?`<i class="status">${L.length}</i>`:""}</h3>
@@ -381,7 +382,27 @@ async function accApprove(id,role){const r=ACCREQS.find(x=>x.id===id);if(!r)retu
     if(sent)toast("✓ Approved. Email sent to "+r.email,4e3);
     else if(ph){toast("✓ Approved. Opening WhatsApp to tell them",4e3);window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`,"_blank","noopener")}
     else toast(real?"✓ Approved. Email isn't set up in Settings, so please tell them yourself":"✓ Approved. They used a username (no email), so please tell them yourself",6e3);
-  }catch(e){toast("Couldn't approve: "+(e.message||e.code))}adminDesigners()}
-async function accDecline(id){const r=ACCREQS.find(x=>x.id===id);if(!r||!confirm(`Decline ${r.name||accLogin(r.email)}'s request?`))return;try{await Backend.updateRequest(id,{status:"Declined"});r.status="Declined";toast("Request declined")}catch(e){toast("Couldn't update")}adminDesigners()}
+  }catch(e){toast("Couldn't approve: "+(e.message||e.code))}adminTab==="collections"?adminCollections():adminDesigners()}
+async function accDecline(id){const r=ACCREQS.find(x=>x.id===id);if(!r||!confirm(`Decline ${r.name||accLogin(r.email)}'s request?`))return;try{await Backend.updateRequest(id,{status:"Declined"});r.status="Declined";toast("Request declined")}catch(e){toast("Couldn't update")}adminTab==="collections"?adminCollections():adminDesigners()}
+</script>
+<script>
+/* Collections page: access requests on top, and a people list below to change role, rename or remove */
+(function(){const c0=adminCollections;let last=0;adminCollections=async function(){const x=await c0.apply(this,arguments);try{accCardOnDesigners();peopleCard()}catch(e){console.warn(e)}
+  if(Date.now()-last>15e3){last=Date.now();Backend.listRequests(!0).then(L=>{ACCREQS=(L||[]).filter(e=>"access"===e.type);if(adminTab==="collections")accCardOnDesigners()}).catch(e=>console.warn(e))}return x}})();
+function isCollector(e){return COLLS.some(c=>(c.owners||[]).includes(e))}
+function peopleCard(){const t=$("#atab");if(!t||adminTab!=="collections")return;let c=document.getElementById("peoplecard");if(c)c.remove();
+  const L=(TEAM.emails||[]),nm=e=>(TEAM.names||{})[e]||accLogin(e);
+  c=document.createElement("div");c.className="acard";c.id="peoplecard";c.style.maxWidth="860px";
+  c.innerHTML=`<h3>👥 Approved designers &amp; collectors (${L.length})</h3><p style="font-size:13px;color:var(--muted);margin-bottom:8px">Everyone who can log in at pashvena.com/designer or /collection. Change their role, rename them or remove access any time. Removing access keeps their approved products on the website.</p>
+  ${L.length?L.map(e=>{const col=isCollector(e),mine=COLLS.filter(x=>(x.owners||[]).includes(e));return `<div class="ocard" style="margin-bottom:8px"><div><b style="font-size:15px">${esc(nm(e))}</b> <span class="appr ${col?"p":""}" style="margin-left:4px">${col?"📚 Collector":"🎨 Designer"}</span><br>
+    <small style="color:var(--muted)">Login: <b>${esc(accLogin(e))}</b>${mine.length?" · Collections: "+mine.map(x=>esc(x.name)).join(", "):""}</small>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button class="sbtn" onclick="pplRename('${esc(e)}')">✏️ Rename</button>
+      ${col?`<button class="sbtn" onclick="pplRole('${esc(e)}','designer')">↔ Make Designer</button>`:`<button class="sbtn" onclick="pplRole('${esc(e)}','collector')">↔ Make Collector</button>`}
+      <button class="sbtn red" onclick="pplRemove('${esc(e)}')">Remove access</button></div></div></div>`}).join(""):'<p class="note" style="text-align:left">Nobody yet. Approve a request above, or add people in 🎨 Designers.</p>'}`;
+  t.appendChild(c)}
+async function pplRename(e){const old=(TEAM.names||{})[e]||"",n=prompt("New name",old);if(!n||n.trim()===old)return;try{TEAM=await Backend.saveTeam({emails:TEAM.emails,names:{...TEAM.names,[e]:n.trim()},keys:TEAM.keys});let ch=0;COLLS.forEach(x=>{if((x.owners||[]).includes(e)&&x.by===old){x.by=n.trim();if(x.name===old+"'s Collection")x.name=n.trim()+"'s Collection";ch=1}});ch&&await collSave();toast("✓ Renamed")}catch(err){toast("Couldn't save: "+(err.message||err.code))}adminCollections()}
+async function pplRole(e,role){const n=(TEAM.names||{})[e]||accLogin(e);try{if(role==="collector"){if(!isCollector(e)){COLLS.push({id:"c"+Date.now().toString(36),name:n+"'s Collection",by:n,desc:"",cover:"",owners:[e],active:true,created:Date.now()})}}else{if(!confirm(`Make ${n} a Designer? They'll stop uploading to their collection(s). The collections and products stay.`))return;COLLS.forEach(x=>{x.owners=(x.owners||[]).filter(o=>o!==e)})}await collSave();toast(role==="collector"?"✓ Now a Collector with their own collection":"✓ Now a Designer")}catch(err){toast("Couldn't save: "+(err.message||err.code))}adminCollections()}
+async function pplRemove(e){await removeDesigner(e);if(!(TEAM.emails||[]).includes(e)){COLLS.forEach(x=>{x.owners=(x.owners||[]).filter(o=>o!==e)});try{await collSave()}catch(err){}}adminGo("collections")}
 </script>
 </body></html>
