@@ -564,4 +564,10 @@ async function orderDelete(id){const o=(ORDERS||[]).find(t=>t.id===id);if(!o)ret
   if(!confirm(`Delete order ${o.id} from ${o.name||"customer"} (${inr(o.total)})?\n\nIt will disappear from Orders and the dashboard totals. You can undo it from 🕘 History.`))return;
   try{await Backend.del("orders",id);ORDERS=ORDERS.filter(t=>t.id!==id);closeModal();toast("🗑 Order "+id+" deleted. Undo it from 🕘 History if needed",4e3);adminTab==="orders"?adminOrders():renderAdmin()}catch(e){toast("Couldn't delete: "+(e.message||e.code))}}
 </script>
+<script>
+/* Orders list: 🗑 on each row */
+(function(){const a0=adminOrders;adminOrders=function(){const x=a0.apply(this,arguments);try{const t=document.querySelector("#atab .atable");if(t){const h=t.querySelector("tr");h&&h.insertAdjacentHTML("afterbegin","<th></th>");
+  t.querySelectorAll("tr.click").forEach(r=>{const id=((r.getAttribute("onclick")||"").match(/orderDetail\('(.+?)'\)/)||[])[1];if(!id)return;const td=document.createElement("td");
+    td.innerHTML=`<button class="sbtn" title="Delete order" style="color:#b3261e;border-color:#e3b4ae;padding:6px 10px" onclick="event.stopPropagation();orderDelete('${esc(id)}')">🗑</button>`;r.insertBefore(td,r.firstChild)})}}catch(e){console.warn(e)}return x}})();
+</script>
 </body></html>
