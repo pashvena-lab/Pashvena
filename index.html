@@ -500,4 +500,71 @@ function asIdle(){clearTimeout(AS_T);AS_T=setTimeout(()=>{AS.log=[];asClose();co
   document.addEventListener("input",e=>{if(e.target&&e.target.closest&&e.target.closest("#aspanel"))asIdle()},!0);
   document.addEventListener("pointerdown",e=>{if(e.target&&e.target.closest&&e.target.closest("#aspanel"))asIdle()},!0)})();
 </script>
+<script>
+/* Luxe theme (black + gold). Preview with ?theme=luxe */
+(function(){const on=/[?&]theme=luxe/.test(location.search)||document.documentElement.dataset.theme==="luxe";if(!on)return;
+  document.documentElement.classList.add("luxe");
+  const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cinzel:wght@500;600&display=swap";document.head.appendChild(l);
+  const orn=`<svg class="orn" viewBox="0 0 240 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M4 12H92"/><path d="M148 12H236"/><path d="M92 12c8-10 18-10 20 0c2 10 12 10 16 0c4-10 14-10 20 0"/><circle cx="120" cy="12" r="3" fill="currentColor"/><path d="M60 12c6-6 14-6 18 0M162 12c4-6 12-6 18 0"/></g></svg>`;
+  window.LUXE_ORN=orn;
+  const deco=()=>{document.querySelectorAll("#shop .ctitle,#custom .custom-txt .eyebrow,#story .eyebrow,#reviews h2,.how h2,#contact h2,.csec .sechead h2").forEach(h=>{if(h.dataset.orn)return;h.dataset.orn=1;h.insertAdjacentHTML("afterbegin",`<div class="ornw">${orn}</div>`)});
+    const b=document.getElementById("bnr");if(b&&!document.getElementById("lxhead")){b.insertAdjacentHTML("beforebegin",`<div id="lxhead"><div class="ornw">${orn}</div><div class="lxscript">The Pashvena Edit</div><div class="lxcaps">Handmade in Kashmir · Winter 2026</div></div>`)}};
+  document.addEventListener("DOMContentLoaded",deco);setTimeout(deco,800);setInterval(deco,2000);
+})();
+</script>
+<style>
+html.luxe{--ivory:#f8f2e7;--cream:#efe5d3;--ink:#1a1410;--muted:#6f6353;--line:#e2d2b3;--gold:#c9a45c;--gold-l:#e6cf98;--noir:#0e0b08;--maroon:#14100c;--maroon-d:#000}
+html.luxe body{background:var(--ivory)}
+html.luxe .orn{width:200px;height:20px;color:var(--gold);display:block;margin:0 auto}
+html.luxe .ornw{display:flex;justify-content:center;margin:0 0 6px}
+/* top bars + header */
+html.luxe #announce,html.luxe .announce{background:var(--noir)!important;color:var(--gold-l)!important;opacity:1!important;letter-spacing:.28em;border-bottom:1px solid rgba(201,164,92,.35)}
+html.luxe header{background:var(--noir)!important;border-bottom:1px solid rgba(201,164,92,.4)!important}
+html.luxe header *{color:var(--gold-l)!important;border-color:rgba(201,164,92,.45)!important}
+html.luxe header svg{stroke:var(--gold-l)!important}
+html.luxe header .brandimg{filter:none;border:1px solid var(--gold)}
+html.luxe header nav a{font-family:'Cinzel',serif;letter-spacing:.14em}
+html.luxe .locbar{background:#17120d!important;color:#d9c7a1!important}html.luxe .locbar *{color:#d9c7a1!important}html.luxe .locbar button{background:var(--gold)!important;color:#111!important}
+/* hero heading + posters on a black stage */
+html.luxe #lxhead{background:var(--noir);text-align:center;padding:26px 16px 8px;color:var(--gold-l)}
+html.luxe .lxscript{font-family:'Pinyon Script',cursive;font-size:44px;line-height:1.1;color:var(--gold-l)}
+html.luxe .lxcaps{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.3em;color:#bfa36d;margin-top:4px;text-transform:uppercase}
+html.luxe #bnr{background:var(--noir);padding:16px 16px 26px!important;margin:0!important;max-width:none!important}
+html.luxe #bnr .bslide,html.luxe #bnr img{border-radius:6px!important}
+html.luxe #bnr .bslide{outline:1px solid rgba(201,164,92,.7);outline-offset:6px}
+html.luxe #bnr .bdots button,html.luxe #bnr .bdots span{background:rgba(201,164,92,.35)!important}html.luxe #bnr .bdots .on{background:var(--gold)!important}
+/* section titles */
+html.luxe h2,html.luxe .ctitle h2{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.02em}
+html.luxe #shop .ctitle{display:block;text-align:center}
+html.luxe #shop .ctitle h2{font-family:'Pinyon Script',cursive;font-weight:400;font-size:44px;color:#3a2a16!important;text-transform:none!important;letter-spacing:0!important;line-height:1.2}
+html.luxe .eyebrow{font-family:'Cinzel',serif;letter-spacing:.28em;color:#a88442!important}
+/* category circles: gold rings */
+html.luxe .catc{background:var(--ivory)}
+html.luxe .catc .cc img,html.luxe .catc .cc .ci,html.luxe .catc button>span:first-child,html.luxe .catc .ico{box-shadow:0 0 0 2px var(--gold),0 0 0 5px var(--ivory),0 0 0 6px rgba(201,164,92,.55)!important;border:0!important}
+html.luxe .catc *{font-family:'Cormorant Garamond',serif}
+/* product cards */
+html.luxe .card{background:#fffaf1;border:1px solid var(--line);border-radius:4px;box-shadow:none;transition:border-color .2s,transform .2s}
+html.luxe .card:hover{border-color:var(--gold);transform:translateY(-2px)}
+html.luxe .card h3{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:#1a1410}
+html.luxe .card .price,html.luxe .card .pr b{color:#8a6a2c!important}
+html.luxe .cred{color:#a88442!important}
+html.luxe .btn-dark,html.luxe .card button.add,html.luxe .card .addb{background:var(--noir)!important;color:var(--gold-l)!important;border-color:var(--noir)!important;border-radius:2px!important;letter-spacing:.14em}
+html.luxe .btn-line{border-color:var(--noir)!important;color:var(--noir)!important}
+html.luxe .tag.sale,html.luxe .tag.dtag{background:var(--noir)!important;color:var(--gold-l)!important}
+html.luxe .toolbar button,html.luxe .toolbar select{border-color:var(--gold)!important;border-radius:2px}
+/* dark bands */
+html.luxe #custom,html.luxe .how,html.luxe footer{background:var(--noir)!important;color:#d8c9ab}
+html.luxe #custom h2,html.luxe .how h2,html.luxe footer h3,html.luxe footer b{color:var(--gold-l)!important}
+html.luxe #custom em{font-family:'Pinyon Script',cursive;font-style:normal;color:var(--gold)}
+html.luxe #custom p,html.luxe #custom li,html.luxe .how p,html.luxe footer p,html.luxe footer a{color:#cdbf9f!important}
+html.luxe #custom .btn,html.luxe #custom button{background:var(--gold)!important;color:#111!important;border-color:var(--gold)!important}
+html.luxe footer{border-top:1px solid rgba(201,164,92,.4)}
+/* rail */
+html.luxe #railHost-shop{background:var(--noir)}html.luxe .railblock{background:radial-gradient(ellipse at 50% 30%,#2a2016,#0e0b08 70%)!important}html.luxe .railhead,html.luxe .railhead *{color:var(--gold-l)!important;border-color:rgba(201,164,92,.5)!important}html.luxe .catc{border-top:1px solid rgba(201,164,92,.35)}
+html.luxe #railHost-shop *{border-color:rgba(201,164,92,.4)}
+/* phone tab bar + floating buttons */
+html.luxe .tabbar{background:var(--noir)!important;border-top:1px solid rgba(201,164,92,.4)!important}
+html.luxe .tabbar *{color:#bfa36d!important}html.luxe .tabbar .on *{color:var(--gold-l)!important}
+html.luxe #asfab{background:var(--noir);color:var(--gold-l);border:1px solid var(--gold)}
+</style>
 </body></html>
