@@ -600,7 +600,7 @@ function fitRender(){const m=document.getElementById("fitroom");if(!m)return;con
 <script>
 /* Try it on yourself: customer photo + product photo -> Gemini (via /api/tryon) */
 var TRYON={ready:!1,limit:5,id:null,photo:"",busy:!1,out:""};
-fetch("/api/tryon").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ready){TRYON.ready=!0;TRYON.limit=j.limit||5;try{render()}catch(e){}}}).catch(()=>{});
+fetch("/api/tryon").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ready&&(j.billing||/[?&]tryon=1/.test(location.search))){TRYON.ready=!0;TRYON.limit=j.limit||5;try{render()}catch(e){}}}).catch(()=>{});
 if(/[?&]tryon=1/.test(location.search))TRYON.ready=!0;
 function tryGarment(p){const u=(typeof railImgs==="function"&&railImgs(p)[0])||((p.colors||[]).flatMap(c=>c.media||[]).find(m=>m.type!=="video"&&m.url)||{}).url||"";return u}
 function tryBtnHTML(p){return TRYON.ready&&tryGarment(p)?`<button class="trybtn" onclick="tryOpen('${p.id}')">📸 Try it on me</button>`:""}
@@ -696,5 +696,52 @@ tryOpen=function(id){typeof fitClose==="function"&&fitClose();FS.pid=id;fsOpen()
 .fscats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.fscats button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 12px;font-size:13px;cursor:pointer}.fscats .on{background:var(--maroon);color:#fff;border-color:var(--maroon)}
 .fsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:6px}.fsgrid button{position:relative;border:2px solid transparent;border-radius:10px;padding:0 0 6px;background:#faf7f2;cursor:pointer;text-align:center;font:inherit}.fsgrid button.on{border-color:var(--maroon)}
 .fsgrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}.fsgrid span{display:block;font-size:11.5px;line-height:1.25;padding:4px 4px 0;color:#2b1d18;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fsgrid i{position:absolute;top:6px;left:6px;font-style:normal;font-size:10.5px;background:var(--maroon);color:#fff;border-radius:10px;padding:2px 7px}
+</style>
+<script>
+/* Showroom: one model in the centre, swipe/tap through pieces to see each one on her (uses each product's model photo) */
+var SR={i:0,cat:"All"};
+var SR_DEMO=/[?&]showroom=demo/.test(location.search);
+function srAll(){if(SR_DEMO)PRODUCTS.forEach(p=>{if(!p.modelImg&&typeof tryGarment==="function"){const g=tryGarment(p);if(g)p.modelImg=g}});return sortP(PRODUCTS.filter(p=>isLive(p)&&p.modelImg))}
+function srList(){const L=srAll();return SR.cat==="All"?L:L.filter(p=>p.cat===SR.cat)}
+function srThumb(p){return (typeof tryGarment==="function"&&tryGarment(p))||p.modelImg}
+function renderShowroom(){const all=srAll();let sec=document.getElementById("showroom");
+  if(all.length<1){sec&&sec.remove();return}
+  if(!sec){sec=document.createElement("section");sec.id="showroom";const after=document.getElementById("fsband")||document.getElementById("catc");after?after.after(sec):document.getElementById("main").prepend(sec)}
+  const L=srList();if(!L.length){SR.cat="All";return renderShowroom()}SR.i=((SR.i%L.length)+L.length)%L.length;const p=L[SR.i],cats=["All",...new Set(all.map(q=>q.cat))];
+  const side=k=>{const q=L[(SR.i+k+L.length*4)%L.length];return L.length>Math.abs(k)*2-1&&q!==p?`<button class="srside s${k<0?"l":"r"}${Math.abs(k)}" onclick="srGo(${k})" aria-label="${esc(q.name)}"><img src="${esc(srThumb(q))}" alt="" loading="lazy"><span>${esc(q.name)}</span><b>${money(priceOf(q))}</b></button>`:""};
+  sec.innerHTML=`<div class="srstage"><div class="srword" aria-hidden="true">PASHVENA</div>
+    ${cats.length>2?`<div class="srcats">${cats.map(c=>`<button class="${c===SR.cat?"on":""}" onclick="SR.cat='${esc(c)}';SR.i=0;renderShowroom()">${esc(c==="All"?"All":c+"s")}</button>`).join("")}</div>`:""}
+    <div class="srrow">${side(-2)}${side(-1)}<div class="srmodel"><img src="${esc(p.modelImg)}" alt="${esc(p.name)} on a model" onclick="openProduct('${p.id}')"></div>${side(1)}${side(2)}</div>
+    ${L.length>1?`<button class="srnav prev" onclick="srGo(-1)" aria-label="Previous">‹</button><button class="srnav next" onclick="srGo(1)" aria-label="Next">›</button>`:""}
+    <div class="srbar"><img src="${esc(srThumb(p))}" alt=""><div class="srinfo"><b>${esc(p.name)}</b><span>${money(priceOf(p))}</span></div>
+      <div class="srdots">${L.map((q,i)=>`<button class="${i===SR.i?"on":""}" onclick="SR.i=${i};renderShowroom()" aria-label="${esc(q.name)}"></button>`).join("")}</div>
+      ${p.stock===0?`<button class="btn btn-line" disabled>Sold out</button>`:`<button class="btn btn-dark" onclick="add('${p.id}',0);this.textContent='✓ Added'">Add to bag</button>`}</div></div>`;
+  const st=sec.querySelector(".srstage");let x0=null;st.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:!0});st.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45)srGo(dx<0?1:-1)})}
+function srGo(k){SR.i+=k;renderShowroom()}
+(function(){const r0=render;render=function(){const x=r0.apply(this,arguments);try{renderShowroom()}catch(e){console.warn(e)}return x}})();
+setTimeout(()=>{try{renderShowroom()}catch(e){}},1200);
+</script>
+<style>
+#showroom{margin:18px 0 6px}
+.srstage{position:relative;overflow:hidden;min-height:560px;padding:18px 0 0;background:
+  radial-gradient(ellipse 34% 62% at 50% 72%,rgba(255,236,205,.9),rgba(255,236,205,0) 70%),
+  radial-gradient(ellipse 30% 58% at 50% 60%,#e9cfa6 0,#e9cfa6 64%,transparent 64.5%),
+  linear-gradient(180deg,#d6b48a,#c99d6c 70%,#b9895a);}
+.srstage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,#c69361,#a8794c)}
+.srstage::after{content:"";position:absolute;left:0;top:0;bottom:0;width:7%;background:linear-gradient(90deg,#7a2a1c,#a6452c 60%,rgba(166,69,44,0))}
+.srword{position:absolute;left:0;right:0;top:46px;text-align:center;font-family:var(--serif);font-weight:700;font-size:clamp(56px,15vw,150px);letter-spacing:.02em;color:rgba(255,248,236,.85);text-shadow:0 2px 0 rgba(120,70,30,.15);line-height:1;pointer-events:none}
+.srcats{position:relative;z-index:3;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 12px}.srcats button{border:0;background:rgba(255,255,255,.55);backdrop-filter:blur(6px);border-radius:18px;padding:6px 14px;font:500 13px inherit;color:#4a2a14;cursor:pointer}.srcats .on{background:#2b1d18;color:#fff}
+.srrow{position:relative;z-index:2;height:440px;display:flex;align-items:flex-end;justify-content:center;margin-top:8px}
+.srmodel{position:relative;z-index:2;height:100%;display:flex;align-items:flex-end}.srmodel img{height:100%;max-width:58vw;object-fit:contain;border-radius:14px;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent);filter:drop-shadow(0 18px 22px rgba(60,30,10,.35));cursor:pointer;animation:srin .35s ease}
+@keyframes srin{from{opacity:.25;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+.srside{position:absolute;bottom:90px;width:118px;border:0;background:rgba(255,250,242,.55);backdrop-filter:blur(8px);border-radius:12px;padding:8px 8px 10px;cursor:pointer;text-align:center;box-shadow:0 8px 20px -10px rgba(60,30,10,.5);font:inherit;transition:transform .2s}
+.srside:hover{transform:translateY(-3px)}.srside img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}.srside span{display:block;font-size:11.5px;line-height:1.25;margin-top:5px;color:#2b1d18;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.srside b{display:block;font-size:12px;color:var(--maroon)}
+.srside.sl1{left:calc(50% - 300px)}.srside.sr1{right:calc(50% - 300px)}.srside.sl2{left:calc(50% - 440px);opacity:.75;transform:scale(.9)}.srside.sr2{right:calc(50% - 440px);opacity:.75;transform:scale(.9)}
+.srnav{position:absolute;z-index:4;top:300px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:26px;line-height:1;color:#2b1d18;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}.srnav.prev{left:12px}.srnav.next{right:12px}
+.srbar{position:relative;z-index:3;margin:14px auto 16px;width:min(620px,calc(100% - 24px));display:flex;align-items:center;gap:10px;background:rgba(255,250,242,.82);backdrop-filter:blur(10px);border-radius:14px;padding:8px 8px 8px 10px;box-shadow:0 10px 24px -14px rgba(60,30,10,.6)}
+.srbar>img{width:40px;height:50px;object-fit:cover;border-radius:6px}.srinfo{min-width:0;flex:1}.srinfo b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srinfo span{font-size:13px;color:var(--maroon);font-weight:600}
+.srdots{display:flex;gap:5px}.srdots button{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:rgba(43,29,24,.25);cursor:pointer}.srdots .on{background:#2b1d18;width:18px;border-radius:4px}
+.srbar .btn{padding:10px 14px;white-space:nowrap}
+@media(max-width:760px){.srstage{min-height:520px}.srrow{height:380px}.srmodel img{max-width:62vw}.srside{width:78px;bottom:110px;padding:5px 5px 7px}.srside span{display:none}.srside.sl1{left:6px}.srside.sr1{right:6px}.srside.sl2,.srside.sr2{display:none}.srnav{display:none}.srdots{display:none}.srword{top:54px}}
 </style>
 </body></html>

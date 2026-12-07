@@ -26,7 +26,7 @@ async function garmentFrom(src) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method === "GET") return send(res, 200, { ready: !!process.env.GEMINI_API_KEY, limit: DAILY });
+  if (req.method === "GET") return send(res, 200, { ready: !!process.env.GEMINI_API_KEY, billing: process.env.TRYON_BILLING === "on", limit: DAILY });
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
   const origin = req.headers.origin || "";
   if (origin && !ALLOWED_ORIGINS.includes(origin) && !/\.vercel\.app$/.test(new URL(origin).hostname)) return send(res, 403, { error: "Not allowed" });
