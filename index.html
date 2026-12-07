@@ -677,7 +677,7 @@ async function fsPick(inp){const f=inp.files&&inp.files[0];if(!f)return;if(!(doc
 async function fsTry(id){if(FS.busy)return;FS.pid=id;if(FS.looks.some(l=>l.pid===id))return fsRender();const p=byId(id);FS.busy=!0;fsRender();
   try{const idToken=Backend.fb&&Backend.fb.auth&&Backend.fb.auth.currentUser?await Backend.fb.auth.currentUser.getIdToken():"";
     const r=await fetch("/api/tryon",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken,person:FS.photo,garment:tryGarment(p),product:p.name})});
-    const j=await r.json().catch(()=>({}));if(r.ok&&j.image)FS.looks.unshift({pid:id,img:j.image});else FS.msg=j.error||"Something went wrong. Please try again."}
+    const j=await r.json().catch(()=>({}));if(r.ok&&j.image)FS.looks.unshift({pid:id,img:j.image});else FS.msg=(j.error||"Something went wrong. Please try again.")+(j.detail&&Backend.user&&/pashvena@gmail\.com/i.test(Backend.user.email||"")?" [Google says: "+j.detail+"]":"")}
   catch(e){FS.msg="No internet connection. Please try again."}FS.busy=!1;fsRender()}
 if(location.hash==="#fitting")setTimeout(()=>TRYON.ready&&fsOpen(),1800);
 /* product page "Try it on me" now opens the fitting room with that piece */
