@@ -2,7 +2,7 @@
 // Needs the Vercel environment variable GEMINI_API_KEY (set in Vercel, never in code).
 
 const FIREBASE_WEB_KEY = "AIzaSyCmOu04X7U9ZzAaJDPbxymE45N6TQM-b2w"; // public web key, used only to check the customer's login
-const MODELS = (process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image-preview,gemini-2.5-flash-image").split(",").map(s => s.trim()).filter(Boolean);
+const MODELS = (process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-lite-image,gemini-3.1-flash-image-preview,gemini-2.5-flash-image").split(",").map(s => s.trim()).filter(Boolean);
 const DAILY = Number(process.env.TRYON_DAILY_LIMIT || 5);
 const ALLOWED_ORIGINS = ["https://pashvena.com", "https://www.pashvena.com"];
 const seen = new Map(); // per-instance daily counter (backup to the limit in Google Cloud)
@@ -71,7 +71,7 @@ Rules:
         })
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { lastErr = (j.error && j.error.message) || ("HTTP " + r.status); if (r.status === 404 || r.status === 400) continue; break; }
+      if (!r.ok) { lastErr = (j.error && j.error.message) || ("HTTP " + r.status); if ([400,403,404,429].includes(r.status)) continue; break; }
       const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
       const img = parts.find(x => x.inlineData || x.inline_data);
       if (!img) { lastErr = (j.candidates && j.candidates[0] && j.candidates[0].finishReason) || "No picture returned"; continue; }
