@@ -744,4 +744,99 @@ setTimeout(()=>{try{renderShowroom()}catch(e){}},1200);
 .srbar .btn{padding:10px 14px;white-space:nowrap}
 @media(max-width:760px){.srstage{min-height:520px}.srrow{height:380px}.srmodel img{max-width:62vw}.srside{width:78px;bottom:110px;padding:5px 5px 7px}.srside span{display:none}.srside.sl1{left:6px}.srside.sr1{right:6px}.srside.sl2,.srside.sr2{display:none}.srnav{display:none}.srdots{display:none}.srword{top:54px}}
 </style>
+<script>
+/* FreshHearth-style look (test only): on the test copy, or with ?look=fh */
+(function(){const on=/git-test/.test(location.hostname)||/[?&]look=fh/.test(location.search);if(!on)return;
+  document.documentElement.classList.add("fh");
+  const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;700;900&family=Anton&display=swap";document.head.appendChild(l);
+  window.FHC={i:0,t:null};
+  const PAL=[["#5b1a24","#2a0b10","#E0A030"],["#1d4a52","#0c2328","#F2C46B"],["#3b2f6b","#17112f","#F0B45C"],["#7a3b1d","#3a1608","#F6C66A"],["#234d2c","#0d2412","#E9C46A"],["#6b2846","#2d0d1c","#F2B880"]];
+  window.fhList=()=>{try{return sortP(PRODUCTS.filter(isLive)).slice(0,8)}catch(e){return[]}};
+  const img=p=>(typeof tryGarment==="function"&&tryGarment(p))||((p.colors||[]).flatMap(c=>c.media||[]).find(m=>m.type!=="video"&&m.url)||{}).url||"";
+  window.fhRender=function(){const L=fhList();let el=document.getElementById("fhcine");if(!L.length){el&&el.remove();return}
+    if(!el){const main=document.getElementById("main");el=document.createElement("section");el.id="fhcine";main.insertBefore(el,main.firstChild);
+      el.insertAdjacentHTML("afterend",`<div class="fhstrip"><div class="fhstrip-in"><div><i>🧶</i><span><b>Handmade</b>by artisans in Kashmir</span></div><div><i>✨</i><span><b>Your design</b>we make it for you</span></div><div><i>🚚</i><span><b>Delivery</b>free in Srinagar</span></div><div><i>💬</i><span><b>Easy ordering</b>on WhatsApp</span></div></div></div>`);
+      let x0=null;el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:!0});el.addEventListener("touchend",e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>45)fhGo(d<0?1:-1,!0)})}
+    FHC.i=((FHC.i%L.length)+L.length)%L.length;const p=L[FHC.i],pal=PAL[FHC.i%PAL.length],pic=img(p),chips=[p.fabric,p.craft,p.size].filter(Boolean).slice(0,3);
+    el.style.setProperty("--c1",pal[0]);el.style.setProperty("--c2",pal[1]);el.style.setProperty("--ac",pal[2]);
+    el.innerHTML=`<div class="fhghost">${esc(String(p.cat||"PASHVENA").toUpperCase())}</div>
+     <div class="fhgrid"><div class="fhcopy" key="${p.id}"><div class="fhidx">${String(FHC.i+1).padStart(2,"0")}<i></i>${esc(String(p.cat||"").toUpperCase())}${typeof isDeal==="function"&&isDeal(p)?" · ON SALE":""}</div>
+       <h1 class="fhname">${esc(p.name)}</h1><div class="fhtag">Handmade in Kashmir</div>${p.desc?`<p class="fhdesc">${esc(String(p.desc).slice(0,150))}${String(p.desc).length>150?"…":""}</p>`:""}
+       ${chips.length?`<div class="fhchips">${chips.map(c=>`<span>${esc(c)}</span>`).join("")}</div>`:""}
+       <div class="fhprice"><small>Price</small><b>${money(priceOf(p))}</b></div>
+       <div class="fhbtns">${isSoldOut(p)?`<button class="fhcta" disabled>Sold out</button>`:`<button class="fhcta" onclick="add('${p.id}',0);this.textContent='✓ Added to bag'">Add to bag</button>`}<button class="fhghostbtn" onclick="openProduct('${p.id}')">View details</button></div></div>
+      <div class="fhstage" onclick="openProduct('${p.id}')">${pic?`<img src="${esc(pic)}" alt="${esc(p.name)}">`:""}</div></div>
+     <button class="fharrow l" onclick="fhGo(-1,!0)" aria-label="Previous">‹</button><button class="fharrow r" onclick="fhGo(1,!0)" aria-label="Next">›</button>
+     <div class="fhdots">${L.map((q,i)=>`<button class="${i===FHC.i?"on":""}" onclick="FHC.i=${i};fhRender();fhAuto()" aria-label="${esc(q.name)}">${img(q)?`<img src="${esc(img(q))}" alt="">`:""}</button>`).join("")}</div>
+     <div class="fhhint">Swipe or tap to change piece</div>`};
+  window.fhGo=(k,u)=>{FHC.i+=k;fhRender();u&&fhAuto()};
+  window.fhAuto=()=>{clearInterval(FHC.t);FHC.t=setInterval(()=>{if(!document.hidden&&!document.querySelector(".modal.on,#pd.on"))fhGo(1)},6500)};
+  const deco=()=>{const h=document.getElementById("ctitle");if(h&&!h.dataset.fh&&/all products/i.test(h.textContent)){h.dataset.fh=1}
+    const t=document.querySelector("#shop .ctitle");if(t&&!document.getElementById("fhtitle")){t.insertAdjacentHTML("beforebegin",`<div id="fhtitle"><h2>THE <span>SHOP</span></h2><p>Pick your piece. Woven by hand, delivered to your door.</p></div>`)}};
+  const go=()=>{try{fhRender();deco()}catch(e){console.warn(e)}};
+  document.addEventListener("DOMContentLoaded",()=>{const r0=window.render;if(r0)window.render=function(){const x=r0.apply(this,arguments);go();return x};setTimeout(()=>{go();fhAuto()},900)});
+})();
+</script>
+<style>
+html.fh{--ink:#1B0F09;--saffron:#E0A030;--terra:#C4552E;--paper:#FBF5EA}
+html.fh body{background:var(--paper);font-family:'DM Sans',system-ui,sans-serif}
+html.fh #bnr,html.fh #railHost-shop,html.fh .rail,html.fh .railblock{display:none!important}
+/* cinematic hero */
+#fhcine{--c1:#5b1a24;--c2:#2a0b10;--ac:#E0A030;position:relative;overflow:hidden;color:#fff;background:radial-gradient(900px 520px at 70% 30%,rgba(255,255,255,.16),transparent 60%),linear-gradient(135deg,var(--c1),var(--c2));padding:22px 18px 110px;min-height:calc(100svh - 150px);transition:background .8s}
+.fhghost{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-family:'Anton',Impact,sans-serif;font-size:clamp(7rem,36vw,22rem);line-height:.9;letter-spacing:2px;color:rgba(255,255,255,.07);white-space:nowrap;pointer-events:none}
+.fhgrid{position:relative;z-index:2;display:grid;gap:14px;max-width:1240px;margin:0 auto}
+.fhcopy{animation:fhUp .6s both}@keyframes fhUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fhidx{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2.4px;font-weight:700;opacity:.85}.fhidx i{width:34px;height:1.5px;background:currentColor;opacity:.7}
+.fhname{font-family:'Playfair Display',serif;font-weight:400;font-size:clamp(2.1rem,9vw,4.2rem);line-height:1.03;margin:8px 0 6px;letter-spacing:-.5px;color:#fff}
+.fhtag{font-weight:900;font-size:clamp(1rem,3.8vw,1.4rem);letter-spacing:.5px;color:var(--ac);text-shadow:0 2px 14px rgba(0,0,0,.25)}
+.fhdesc{max-width:440px;font-size:15px;line-height:1.55;opacity:.88;margin:10px 0}
+.fhchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.fhchips span{border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:5px 11px;font-size:12px;background:rgba(255,255,255,.08)}
+.fhprice small{display:block;font-size:10px;letter-spacing:1.8px;text-transform:uppercase;opacity:.75}.fhprice b{font-family:'Anton',sans-serif;font-weight:400;font-size:2.3rem;letter-spacing:1px;color:var(--ac);line-height:1}
+.fhbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fhcta{border:0;border-radius:50px;padding:14px 24px;font:900 15px 'DM Sans',sans-serif;background:var(--ac);color:#2a1606;cursor:pointer;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}.fhcta:disabled{background:#8a8a8a;color:#fff}
+.fhghostbtn{border:1.5px solid rgba(255,255,255,.55);border-radius:50px;padding:13px 20px;font:700 14px 'DM Sans',sans-serif;background:transparent;color:#fff;cursor:pointer}
+.fhstage{display:flex;justify-content:center;align-items:center;cursor:pointer}
+.fhstage img{width:min(100%,430px);aspect-ratio:4/5;object-fit:cover;border-radius:28px;box-shadow:0 30px 60px -20px rgba(0,0,0,.65),0 0 0 6px rgba(255,255,255,.08);transform:rotate(-2deg);animation:fhIn .7s both}
+@keyframes fhIn{from{opacity:0;transform:rotate(-6deg) scale(.94)}to{opacity:1;transform:rotate(-2deg) scale(1)}}
+.fharrow{display:none}
+.fhdots{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:8px;z-index:3;flex-wrap:wrap;padding:0 12px}
+.fhdots button{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);padding:0;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.1);transition:transform .25s;box-shadow:0 6px 16px rgba(0,0,0,.3)}.fhdots button img{width:100%;height:100%;object-fit:cover}
+.fhdots button.on{transform:scale(1.2);border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.22)}
+.fhhint{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;opacity:.55;z-index:3}
+@media(min-width:900px){#fhcine{padding:40px 40px 110px;min-height:calc(100vh - 150px)}.fhgrid{grid-template-columns:1fr 1fr;align-items:center;gap:30px}.fhstage{min-height:480px}
+  .fharrow{display:flex;position:absolute;top:50%;z-index:4;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(0,0,0,.2);color:#fff;font-size:26px;align-items:center;justify-content:center;cursor:pointer}.fharrow.l{left:14px}.fharrow.r{right:14px}.fhhint{display:none}}
+@media(max-width:899px){#fhcine{min-height:0;padding-bottom:96px}.fhgrid{display:flex;flex-direction:column-reverse}.fhstage img{width:58%;max-width:250px}.fhdesc{display:none}.fhname{font-size:2.2rem}}
+/* trust strip */
+.fhstrip{position:relative;z-index:3;margin-top:-28px}
+.fhstrip-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.fhstrip-in>div{background:#fff;border-radius:16px;padding:14px 15px;box-shadow:0 6px 24px rgba(44,24,16,.1);display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.3;color:#5a463a}
+.fhstrip-in b{display:block;font-size:14.5px;color:var(--ink)}.fhstrip-in i{font-style:normal;font-size:26px}
+@media(min-width:900px){.fhstrip-in{grid-template-columns:repeat(4,1fr)}}
+/* big title */
+#fhtitle{text-align:center;margin:10px auto 18px}
+#fhtitle h2{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:clamp(3.6rem,17vw,8.5rem);line-height:.9;letter-spacing:2px;color:var(--ink);text-transform:uppercase;margin:0}
+#fhtitle h2 span{color:transparent;-webkit-text-stroke:2px var(--terra)}
+#fhtitle p{color:#8a5a3a;margin-top:6px}
+html.fh #shop .ctitle h2{font-size:14px;letter-spacing:.2em;color:var(--terra)}
+html.fh .catc{background:transparent;border:0;box-shadow:none}
+/* product cards: colourful, rounded */
+html.fh .grid .card{border-radius:26px!important;overflow:hidden;border:0!important;color:#fff;box-shadow:0 20px 44px -18px rgba(0,0,0,.45)!important;background:linear-gradient(155deg,#5b1a24,#2a0b10)!important}
+html.fh .grid .card:nth-child(6n+2){background:linear-gradient(155deg,#1d4a52,#0c2328)!important}
+html.fh .grid .card:nth-child(6n+3){background:linear-gradient(155deg,#3b2f6b,#17112f)!important}
+html.fh .grid .card:nth-child(6n+4){background:linear-gradient(155deg,#7a3b1d,#3a1608)!important}
+html.fh .grid .card:nth-child(6n+5){background:linear-gradient(155deg,#234d2c,#0d2412)!important}
+html.fh .grid .card:nth-child(6n+6){background:linear-gradient(155deg,#6b2846,#2d0d1c)!important}
+html.fh .grid .card .thumb{margin:10px;border-radius:20px;overflow:hidden}
+html.fh .grid .card .info{padding:4px 16px 16px}
+html.fh .grid .card h3{font-family:'Playfair Display',serif;font-weight:400;font-size:20px;color:#fff;line-height:1.15}
+html.fh .grid .card .cat-name,html.fh .grid .card .fab,html.fh .grid .card .cred{color:rgba(255,255,255,.75)!important}
+html.fh .grid .card .price,html.fh .grid .card .price *{font-family:'Anton',sans-serif;font-weight:400;color:#E0A030!important;font-size:22px;letter-spacing:.5px}
+html.fh .grid .card .price s,html.fh .grid .card .price del{color:rgba(255,255,255,.5)!important;font-size:15px}
+html.fh .grid .card .btn-dark{background:#E0A030!important;color:#2a1606!important;border-color:#E0A030!important;border-radius:50px!important;font-weight:900}
+html.fh .grid .card .buy{display:flex;gap:8px;align-items:center}html.fh .grid .card .buy .btn{flex:1;padding:11px 8px!important;font-size:12px!important;letter-spacing:.08em}html.fh .grid .card .likebtn{flex:0 0 40px;height:40px;border-radius:50%!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.45)!important}
+html.fh .chips button,html.fh .toolbar button,html.fh .toolbar select{border-radius:50px!important}
+/* footer */
+html.fh footer{background:#2C1810!important}html.fh footer h3,html.fh footer h4{color:#E0A030!important;letter-spacing:.18em}
+html.fh #asfab{background:#2C1810}
+</style>
 </body></html>
