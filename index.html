@@ -928,7 +928,7 @@ html.fh #asfab{background:#2C1810}
       <ol class="tv-steps">${steps.map((x,i)=>`<li class="${i<step||step===3?"done":i===step?"now":""}"><span>${i<step||step===3?"✓":i+1}</span><small>${x}</small></li>`).join("")}</ol>
       <div class="tv-facts"><div><small>Tracking number</small><b>${esc(s.awb||"")}</b></div><div><small>Sent on</small><b>${nice(s.booked)}</b></div><div><small>Last update</small><b>${nice(s.statusDate||ev[0]?.date)}</b></div></div>
       ${nextHTML}
-      ${ev.length?`<h4 class="tv-h">What's happened so far</h4><ul class="tv-ev">${ev.map((e,i)=>{const[p,msg,city]=plain(e);return`<li class="${i?"":"latest"}"><span class="tv-dot">${p}</span><div><b>${esc(msg)}</b><small>${nice(e.date)}${e.time?" · "+esc(e.time):""}${city?" · "+esc(city):""}</small>${i?"":`<em>Latest</em>`}</div></li>`}).join("")}</ul>`:""}
+      ${ev.length?`<h4 class="tv-h">What's happened so far</h4><ul class="tv-ev">${ev.map((e,i)=>{const[p,msg,city]=plain(e);return`<li class="${i?"":"latest"}"><span class="tv-dot">${p}</span><div><b>${esc(msg)}</b><small>${e.seen?esc(new Date(e.seen).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:false}))+", ":""}${nice(e.date)}${e.time&&!e.seen?" · "+esc(e.time):""}${city?" · "+esc(city):""}</small>${i?"":`<em>Latest</em>`}</div></li>`}).join("")}</ul>`:""}
       <button type="button" class="btn btn-dark full tv-share" style="margin-top:14px" onclick="cvShare('${esc(s.awb||"")}')">📤 Share this tracking</button>
       <a class="btn btn-wa full" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent("Hi Pashvena, I have a question about my parcel "+(s.awb||"")+".")}">Questions? WhatsApp us</a>
     </div>`;
@@ -959,7 +959,9 @@ html.fh #asfab{background:#2C1810}
     ev.preventDefault(); const f=ev.target, n=f.awb.value.replace(/\s/g,""), out=$("#cvOut"), err=$("#cvErr"); err.textContent="";
     if(!/^\d{5,15}$/.test(n)){err.textContent="Please enter the tracking number (numbers only).";return;}
     const b=f.querySelector("button"); b.disabled=true; b.textContent="Checking…";
-    try{ out.innerHTML=cvHTML(await cvFetch("awb="+n)); out.scrollIntoView({behavior:"smooth",block:"start"}); }
+    try{ out.innerHTML=cvHTML(await cvFetch("awb="+n)); out.scrollIntoView({behavior:"smooth",block:"start"});
+      clearInterval(window.cvTimer); window.cvTimer=setInterval(async()=>{const o=document.getElementById("cvOut"); if(!o||!o.isConnected||document.hidden){if(!o||!o.isConnected)clearInterval(window.cvTimer);return;}
+        try{const open=!!(o.querySelector(".tv-more")||{}).open, d=await cvFetch("awb="+n+"&r="+Math.floor(Date.now()/18e4)); o.innerHTML=cvHTML(d); const m=o.querySelector(".tv-more"); if(m&&open) m.open=true;}catch(x){}},18e4); }
     catch(x){ err.textContent=x.message; }
     finally{ b.disabled=false; b.textContent="Track"; }
   };

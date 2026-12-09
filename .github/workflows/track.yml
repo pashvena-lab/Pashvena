@@ -1,0 +1,10 @@
+name: Check parcels every hour
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 60 https://pashvena.com/api/track-cron || true

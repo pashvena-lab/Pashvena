@@ -133,6 +133,9 @@
     },
     "api/track.js": {
       "maxDuration": 20
+    },
+    "api/track-cron.js": {
+      "maxDuration": 60
     }
   }
 }

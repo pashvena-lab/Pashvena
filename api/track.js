@@ -109,6 +109,33 @@ async function history(page, jar) {
   return u ? get(new URL(u, page.url).href, jar) : null;
 }
 
+
+// ---- saved history (Upstash Redis via Vercel Storage). Works only when the store is connected; otherwise skipped.
+const RURL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
+const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+async function redis(cmd) {
+  if (!RURL || !RTOK) return null;
+  const r = await fetch(RURL, { method: "POST", headers: { Authorization: "Bearer " + RTOK, "Content-Type": "application/json" }, body: JSON.stringify(cmd) });
+  const j = await r.json().catch(() => ({})); return j.result;
+}
+const istDay = () => { const d = new Date(Date.now() + 5.5 * 3600e3); return [d.getUTCDate(), d.getUTCMonth() + 1, d.getUTCFullYear()]; };
+const sameDay = (s, [d, m, y]) => { const x = /(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(s || ""); return x && +x[1] === d && +x[2] === m && +String(x[3]).padStart(4, "20") === y; };
+async function remember(awb, summary, events) {
+  if (!RURL || !awb) return events;
+  try {
+    const key = "trk:" + awb, old = JSON.parse((await redis(["GET", key])) || "null") || { events: [] };
+    const seen = {}; (old.events || []).forEach(e => { seen[e.date + "|" + e.status + "|" + e.location] = e.seen; });
+    const now = new Date().toISOString(), first = !(old.events || []).length;
+    const out = events.map(e => { const k = e.date + "|" + e.status + "|" + e.location; let t = seen[k];
+      if (t === undefined) t = first ? null : now;
+      return { ...e, seen: t || null }; });
+    await redis(["SET", key, JSON.stringify({ summary, events: out, checked: now }), "EX", 60 * 60 * 24 * 90]);
+    const done = /deliver/i.test((out[0] && out[0].status) || summary.status || "") && !/out for|undeliver|not deliver/i.test((out[0] && out[0].status) || "");
+    await redis(done ? ["SREM", "trk:active", awb] : ["SADD", "trk:active", awb]);
+    return out;
+  } catch (e) { return events; }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
   const q = req.query || {}, awb = String(q.awb || "").replace(/\s/g, ""), tid = String(q.tid || "").trim(), debug = q.debug === "1";
@@ -125,8 +152,11 @@ module.exports = async function handler(req, res) {
     let tbls = tables(page.html), summary = summaryFrom(tbls), events = eventsFrom(tbls), histHow = "";
     if (summary && events.length < 2) { try { const h = await history(page, jar); if (h) { const ev = eventsFrom(tables(h.html)); if (ev.length) { events = ev; histHow = "history"; } if (debug) tbls = tbls.concat(tables(h.html)); } } catch (e) { histHow = "history-failed"; } }
     if (!summary && !events.length) return res.status(404).json({ error: "We couldn't find this tracking number yet. If it was just booked, please check again in a few hours.", ...(debug ? { how, sample: decode(page.html).slice(0, 1500) } : {}) });
-    return res.status(200).json({ courier: "Jetline Couriers", summary, events, link: tid ? BASE + "track.aspx?trackId=" + encodeURIComponent(tid) : BASE + "track.aspx", ...(debug ? { how, histHow, tables: tbls.slice(0, 8) } : {}) });
+    events = await remember(String((summary && summary.awb) || awb || "").replace(/\D/g, ""), summary || {}, events);
+    return res.status(200).json({ courier: "Jetline Couriers", summary, events, saved: !!RURL, link: tid ? BASE + "track.aspx?trackId=" + encodeURIComponent(tid) : BASE + "track.aspx", ...(debug ? { how, histHow, tables: tbls.slice(0, 8) } : {}) });
   } catch (e) {
     return res.status(502).json({ error: "The courier's tracking is not responding right now. Please try again in a few minutes.", ...(debug ? { detail: String(e && e.message || e) } : {}) });
   }
 };
+
+module.exports.redis = redis;
