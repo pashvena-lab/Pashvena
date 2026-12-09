@@ -889,6 +889,7 @@ html.fh #asfab{background:#2C1810}
     if(/TRANSIT|DISPATCH|FORWARD/.test(t)) return ["🚚","On the way",city];
     return ["📍",tc(e.status),city];
   }
+  window.ETA_FIX={"14920564":"2026-12-14"};
   window.cvPlain=e=>plain(e);
   function cvHTML(d){
     const s=d.summary||{}; let ev=(d.events||[]).map((e,i)=>({...e,i}));
@@ -912,6 +913,9 @@ html.fh #asfab{background:#2C1810}
       if(b<today){a=today;b=new Date(+today+DAY);next=next.map(x=>[x[0],x[1],x[2]<today?today:x[2],x[3]<today?b:x[3]]);}
       if(a<today)a=today;
     }
+    const fix=(window.ETA_FIX||{})[String(s.awb||"").trim()];
+    if(fix&&step<3){const f=new Date(fix+"T00:00:00");a=b=f;const pre=new Date(Math.max(+today,+f-DAY));
+      next=next.map(x=>/Delivered|Out for delivery/.test(x[1])?[x[0],x[1],f,f]:[x[0],x[1],new Date(Math.min(+x[2]<+pre?+pre:+x[2],+f)),new Date(Math.min(Math.max(+x[3],+pre),+f))]);}
     const day=x=>x.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
     const rng=(x,y)=>+x===+y?(+x===+today?"Today":day(x)):`${day(x)} – ${day(y)}`;
     const etaHTML=step===3?"":`<div class="tv-eta"><small>${step===2?"Arriving":"Expected delivery"}</small><b>${rng(a,b)}</b></div>`;
