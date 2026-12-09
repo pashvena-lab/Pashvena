@@ -1090,4 +1090,84 @@ html.fh #asfab{background:#2C1810}
   window.tc2=x=>String(x||"").toLowerCase().replace(/\b([a-z])/g,c=>c.toUpperCase());
 })();
 </script>
+
+<style>
+#pvbagfx{position:fixed;left:50%;top:34%;width:160px;height:182px;margin-left:-80px;z-index:10002;pointer-events:none;transform:translateY(40px) scale(.4);opacity:0;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+#pvbagfx.in{transform:none;opacity:1}
+#pvscrim{position:fixed;inset:0;z-index:10000;background:rgba(30,10,14,.28);opacity:0;transition:opacity .3s;pointer-events:none}#pvscrim.on{opacity:1}
+#pvbagfx.go{transition:transform .55s cubic-bezier(.6,0,.8,.4),opacity .55s}
+#pvbagfx .h{position:absolute;top:0;width:46px;height:56px;border:5px solid #c9a46a;border-bottom:0;border-radius:30px 30px 0 0}
+#pvbagfx .h1{left:28px}#pvbagfx .h2{right:28px}
+#pvbagfx .back{position:absolute;left:8px;right:8px;top:40px;height:16px;background:#e9e4dc;border-radius:3px 3px 0 0}
+#pvbagfx .body{position:absolute;left:0;right:0;top:46px;bottom:0;background:linear-gradient(160deg,#fff 0%,#fbf8f3 55%,#efe9df 100%);border-radius:4px 4px 10px 10px;box-shadow:0 18px 40px rgba(40,10,15,.28),inset 0 0 0 1px #eadfce;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3}
+#pvbagfx .body:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:linear-gradient(#e2d8c8,transparent)}
+#pvbagfx .logo{font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;color:#561c24;font-size:25px;font-weight:600;letter-spacing:.02em;line-height:1}
+#pvbagfx .by{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;color:#8a6a3a;font-size:14px;margin-top:3px}
+#pvbagfx .rule{width:44px;height:1px;background:#c9a46a;margin:9px 0 7px}
+#pvbagfx .mono{font-size:8px;letter-spacing:.32em;color:#b09a78}
+#pvbagfx.bump .body{animation:pvb .4s ease}
+@keyframes pvb{30%{transform:scale(1.07,.93)}60%{transform:scale(.97,1.04)}}
+.pvfly{position:fixed;z-index:10001;background:#fff;border-radius:10px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;transition:transform .85s cubic-bezier(.45,-.25,.55,1),opacity .2s;transform-origin:center}
+@media (prefers-reduced-motion:reduce){#pvbagfx,.pvfly{transition:none!important;animation:none!important}}
+</style>
+<script>
+(function(){
+  let lastEl=null; addEventListener("pointerdown",e=>{lastEl=e.target},true); addEventListener("click",e=>{lastEl=e.target},true);
+  function srcImg(id,ci){
+    const near=lastEl&&lastEl.closest&&lastEl.closest(".modal,.wiz,#pd,.pd,.card,.pcard,article,li,[data-id]");
+    const vis=el=>{const r=el.getBoundingClientRect();return r.width>30&&r.height>30&&r.bottom>0&&r.top<innerHeight};
+    const scope=near||document;
+    const im=[...scope.querySelectorAll("img")].find(i=>i.complete&&i.naturalWidth>40&&vis(i));
+    if(im) return {src:im.currentSrc||im.src,r:im.getBoundingClientRect()};
+    const th=near&&[...near.querySelectorAll(".thumb,.pdimg,.gallery,figure,svg")].find(vis);
+    if(th) return {node:th.cloneNode(true),r:th.getBoundingClientRect()};
+    try{const p=byId(id),c=colourOf(p,ci),m=(c.media||[])[0]||(p.media||[])[0]||p.img||p.image; const src=typeof m==="string"?m:(m&&(m.src||m.url||m.thumb)); if(src) return {src,r:null};}catch(e){}
+    return null;
+  }
+  function bagEl(){
+    let b=document.getElementById("pvbagfx"); if(b) return b;
+    b=document.createElement("div"); b.id="pvbagfx";
+    b.innerHTML='<i class="h h1"></i><i class="h h2"></i><i class="back"></i><div class="body"><div class="logo">Pashvena</div><div class="by">by Mehvish</div><div class="rule"></div><div class="mono">KASHMIR</div></div>';
+    document.body.appendChild(b); return b;
+  }
+  let busy=0;
+  window.pvBagFx=function(id,ci){
+    if(busy) return; busy=1;
+    let sc0=document.getElementById("pvscrim"); if(!sc0){sc0=document.createElement("div");sc0.id="pvscrim";document.body.appendChild(sc0);} sc0.classList.add("on");
+    const s=srcImg(id,ci), b=bagEl(); b.className=""; b.style.transform=""; b.style.opacity="";
+    void b.offsetWidth; b.classList.add("in");
+    const br=()=>b.getBoundingClientRect();
+    setTimeout(()=>{
+      let fly=null;
+      if(s){ if(s.node){ fly=document.createElement("div"); fly.appendChild(s.node); s.node.style.cssText="width:100%;height:100%;display:block;pointer-events:none"; fly.style.overflow="hidden"; } else { fly=document.createElement("img"); fly.src=s.src; } fly.className="pvfly";
+        const r=s.r&&s.r.width?s.r:{left:innerWidth/2-60,top:innerHeight*0.25,width:120,height:150};
+        const w=Math.min(r.width,170), h=Math.min(r.height,210);
+        Object.assign(fly.style,{left:(r.left+(r.width-w)/2)+"px",top:(r.top+(r.height-h)/2)+"px",width:w+"px",height:h+"px"});
+        document.body.appendChild(fly); void fly.offsetWidth;
+        const bb=br(), tx=bb.left+bb.width/2-(r.left+r.width/2), ty=bb.top+70-(r.top+r.height/2), sc=Math.min(92/w,110/h);
+        fly.style.transform=`translate(${tx}px,${ty}px) scale(${sc}) rotate(-8deg)`;
+        setTimeout(()=>{ fly.style.transition="transform .35s ease-in,opacity .35s"; fly.style.transform+=" translateY(60px)"; fly.style.opacity="0"; b.classList.add("bump"); },870);
+      } else b.classList.add("bump");
+      setTimeout(()=>{
+        fly&&fly.remove();
+        const c=document.querySelector('.icbtn[aria-label="Cart"]'); const cr=c&&c.getBoundingClientRect(), bb=br();
+        b.classList.add("go");
+        if(cr&&cr.width) b.style.transform=`translate(${cr.left+cr.width/2-(bb.left+bb.width/2)}px,${cr.top+cr.height/2-(bb.top+bb.height/2)}px) scale(.12)`; else b.style.transform="translateY(60px) scale(.5)";
+        b.style.opacity="0"; sc0.classList.remove("on");
+        setTimeout(()=>{ b.className=""; b.style.transform=""; b.style.opacity=""; busy=0;
+          const n=document.getElementById("count"); if(n&&n.animate) n.animate([{transform:"scale(1)"},{transform:"scale(1.6)"},{transform:"scale(1)"}],{duration:450}); },580);
+      }, s?1350:700);
+    },380);
+  };
+  const add0=add;
+  add=function(id,ci=0){
+    const before=bag.reduce((n,x)=>n+x.qty,0), s=null;
+    let pre=null; try{ pre=srcImg(id,ci); }catch(e){}
+    const r=add0.apply(this,arguments);
+    if(bag.reduce((n,x)=>n+x.qty,0)>before){ try{ const keep=lastEl; requestAnimationFrame(()=>{ if(pre){ lastEl=null; window.__pvPre=pre; } pvBagFx2(id,ci,pre); }); }catch(e){} }
+    return r;
+  };
+  window.pvBagFx2=function(id,ci,pre){ const o=srcImg; if(pre){ srcImg=()=>pre; } try{ pvBagFx(id,ci); } finally { srcImg=o; } };
+})();
+</script>
 </body></html>
