@@ -1001,4 +1001,37 @@ html.fh #asfab{background:#2C1810}
 .tv-ev small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
 .tv-ev em{display:inline-block;font-style:normal;font-size:11px;background:#eaf6ee;color:#1f8a4c;padding:2px 8px;border-radius:20px;margin-top:6px}
 </style>
+
+<style>
+#showroom{display:none!important}
+.pchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pchips::-webkit-scrollbar{display:none}
+.pchips b{flex:none;align-self:center;font-size:12px;color:var(--muted);font-weight:600;margin-right:2px}
+.pchips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:13px;color:#333;white-space:nowrap;cursor:pointer}
+.pchips button.on{background:#561c24;border-color:#561c24;color:#fff}
+.fpch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.fpch button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 10px;font-size:12px;cursor:pointer}
+.fpch button.on{background:#561c24;color:#fff;border-color:#561c24}
+</style>
+<script>
+(function(){
+  try{ renderShowroom=function(){const x=document.getElementById("showroom"); if(x) x.remove();}; renderShowroom(); }catch(e){}
+  const PR=[["All prices","",""],["Under ₹2,000","","1999"],["₹2,000 – ₹5,000","2000","5000"],["₹5,000 – ₹10,000","5000","10000"],["₹10,000 – ₹25,000","10000","25000"],["Above ₹25,000","25000",""]];
+  const isOn=r=>String(FILT.min||"")===r[1]&&String(FILT.max||"")===r[2];
+  window.setPR=function(i,inDrawer){const r=PR[i]; if(inDrawer){const f=document.getElementById("ff"); if(f){f.min.value=r[1]; f.max.value=r[2]; document.querySelectorAll(".fpch button").forEach((b,j)=>b.classList.toggle("on",j===i));} return;}
+    FILT.min=r[1]; FILT.max=r[2]; render(); };
+  function chips(){
+    const af=document.getElementById("activeF"); if(!af) return;
+    let row=document.getElementById("pchips");
+    if(!row){row=document.createElement("div"); row.id="pchips"; row.className="pchips"; af.parentNode.insertBefore(row,af);}
+    row.innerHTML="<b>Price:</b>"+PR.map((r,i)=>`<button type="button" class="${isOn(r)?"on":""}" onclick="setPR(${i})">${r[0]}</button>`).join("");
+  }
+  const r0=render; render=function(){const x=r0.apply(this,arguments); try{chips()}catch(e){} return x;};
+  const o0=openFilters; openFilters=function(){const x=o0.apply(this,arguments);
+    try{const h=[...document.querySelectorAll("#fdrawer .fgroup h4")].find(h=>/Price/.test(h.textContent));
+      if(h) h.insertAdjacentHTML("afterend",`<div class="fpch">${PR.map((r,i)=>`<button type="button" class="${isOn(r)?"on":""}" onclick="setPR(${i},1)">${r[0]}</button>`).join("")}</div>`);}catch(e){}
+    return x;};
+  setTimeout(()=>{try{chips()}catch(e){}},300);
+})();
+</script>
 </body></html>
