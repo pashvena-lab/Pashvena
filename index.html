@@ -1033,6 +1033,7 @@ html.fh #asfab{background:#2C1810}
 
 <style>
 #showroom{display:none!important}
+.toolbar:has(.pchips){flex-wrap:wrap}.toolbar .pchips{flex:0 0 100%;order:5;padding:8px 0 2px!important;text-transform:none;letter-spacing:0}.toolbar .pchips button{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;padding:7px 14px!important;font-weight:400!important}.toolbar .pchips button.on{color:#fff!important}
 .pchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .pchips::-webkit-scrollbar{display:none}
 .pchips b{flex:none;align-self:center;font-size:12px;color:var(--muted);font-weight:600;margin-right:2px}
@@ -1052,7 +1053,9 @@ html.fh #asfab{background:#2C1810}
   function chips(){
     const af=document.getElementById("activeF"); if(!af) return;
     let row=document.getElementById("pchips");
-    if(!row){row=document.createElement("div"); row.id="pchips"; row.className="pchips"; af.parentNode.insertBefore(row,af);}
+    const tb=af.parentNode.querySelector(".toolbar");
+    if(!row){row=document.createElement("div"); row.id="pchips"; row.className="pchips";}
+    if(tb&&row.parentNode!==tb) tb.appendChild(row); else if(!tb&&!row.parentNode) af.parentNode.insertBefore(row,af);
     row.innerHTML="<b>Price:</b>"+PR.map((r,i)=>`<button type="button" class="${isOn(r)?"on":""}" onclick="setPR(${i})">${r[0]}</button>`).join("");
   }
   const r0=render; render=function(){const x=r0.apply(this,arguments); try{chips()}catch(e){} return x;};
@@ -1167,6 +1170,40 @@ html.fh #asfab{background:#2C1810}
     return r;
   };
   window.pvBagFx2=function(id,ci,pre){ const o=srcImg; if(pre){ srcImg=()=>pre; } try{ pvBagFx(id,ci); } finally { srcImg=o; } };
+})();
+</script>
+
+<style>
+.qstep{display:flex;align-items:stretch;height:100%;min-height:44px;background:#561c24;color:#fff;flex:1}
+.qstep button{width:44px;font-size:22px;line-height:1;color:#fff;background:transparent;border:0;cursor:pointer}
+.qstep button:active{background:#ffffff22}
+.qstep span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:16px;line-height:1.1}
+.qstep span small{white-space:nowrap;font-size:8px;letter-spacing:.15em;font-weight:500;opacity:.8;text-transform:uppercase}
+</style>
+<script>
+(function(){
+  const lineOf=(id,ci)=>bag.find(x=>x.id===id&&(x.ci||0)===ci);
+  function steppers(){
+    document.querySelectorAll('button.btn-dark[onclick^="add(\'"]').forEach(b=>{
+      if(b.closest(".modal,#bag,.wiz")) return;
+      const m=/^add\('([^']+)',(\d+)\)$/.exec(b.getAttribute("onclick")||""); if(!m) return;
+      const l=lineOf(m[1],+m[2]); if(!l) return;
+      const d=document.createElement("div"); d.className="qstep "+b.className.replace(/\bbtn(-dark)?\b/g,"").trim();
+      d.innerHTML=`<button type="button" aria-label="One less" onclick="cardQty('${m[1]}',${m[2]},-1)">−</button><span>${l.qty}<small>in bag</small></span><button type="button" aria-label="One more" onclick="cardQty('${m[1]}',${m[2]},1)">+</button>`;
+      b.replaceWith(d);
+    });
+  }
+  window.cardQty=function(id,ci,d){
+    if(d>0){ if(stockLeft(id)<1) return toast(stockMsg(id)); window.__pvQuiet=1; try{ add(id,ci); } finally { window.__pvQuiet=0; } return; }
+    const i=bag.findIndex(x=>x.id===id&&(x.ci||0)===ci); if(i<0) return;
+    bag[i].qty--; if(bag[i].qty<1){ bag.splice(i,1); toast("Removed from bag"); }
+    mem.set("bag",bag); render(); if(typeof PD!=="undefined"&&PD) try{renderPD()}catch(e){}
+  };
+  const fx=window.pvBagFx; window.pvBagFx=function(){ if(window.__pvQuiet){ const n=document.getElementById("count"); n&&n.animate&&n.animate([{transform:"scale(1)"},{transform:"scale(1.5)"},{transform:"scale(1)"}],{duration:350}); return; } return fx.apply(this,arguments); };
+  const r1=render; render=function(){ const x=r1.apply(this,arguments); try{steppers()}catch(e){} return x; };
+  // product page "add" with quantity also gets the bag effect
+  const aq=addQty; addQty=function(id,ci,q,n){ const before=bag.reduce((a,x)=>a+x.qty,0); let pre=null; const r=aq.apply(this,arguments); if(!n&&bag.reduce((a,x)=>a+x.qty,0)>before) try{ pvBagFx2(id,ci,null); }catch(e){} return r; };
+  setTimeout(()=>{try{steppers()}catch(e){}},400);
 })();
 </script>
 </body></html>
