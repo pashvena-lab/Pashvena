@@ -848,24 +848,44 @@ html.fh #asfab{background:#2C1810}
 .cv-route{display:flex;align-items:center;gap:8px;margin:10px 0;font-weight:600}
 .cv-route i{flex:1;height:2px;background:linear-gradient(90deg,var(--ink,#222) 50%,var(--line) 50%);border-radius:2px}
 .cv-ev{list-style:none;margin:10px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line)}
-.cv-ev li{position:relative;margin:0 0 12px;font-size:14px}
+.cv-ev li{position:relative;margin:0 0 16px;font-size:14px}
 .cv-ev li:before{content:"";position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--line)}
 .cv-ev li:first-child:before{background:#1f8a4c;box-shadow:0 0 0 4px #1f8a4c33}
 .cv-ev small{display:block;color:var(--muted)}
 .cv-tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#eaf6ee;color:#1f8a4c;white-space:nowrap}
-.trk-or{text-align:center;color:var(--muted);font-size:13px;margin:14px 0 6px}
+.cv-steps{display:flex;list-style:none;padding:0;margin:16px 0 6px;position:relative}
+.cv-steps:before{content:"";position:absolute;left:12%;right:12%;top:18px;height:2px;background:var(--line)}
+.cv-steps li{flex:1;text-align:center;position:relative;z-index:1}
+.cv-steps span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:16px;filter:grayscale(1);opacity:.6}
+.cv-steps li.done span{background:#1f8a4c;border-color:#1f8a4c;color:#fff;filter:none;opacity:1}
+.cv-steps li.now span{border-color:#7a1f2b;box-shadow:0 0 0 5px #7a1f2b22;filter:none;opacity:1}
+.cv-steps small{display:block;font-size:11px;margin-top:6px;color:var(--muted);line-height:1.2}
+.cv-steps li.done small,.cv-steps li.now small{color:var(--ink,#222);font-weight:600}
+.cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cv-grid div{background:#faf7f4;border-radius:10px;padding:8px 10px}
+.cv-grid small{display:block;color:var(--muted);font-size:11px}
+.cv-d{font-weight:600;font-size:13px}
+.cv-loc{background:#fbf1f1;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:13px}
+.cv-loc small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.cv-st{font-size:14px}
 </style>
 <script>
 (function(){
+  const tc=x=>String(x||"").toLowerCase().replace(/\b([a-z])/g,c=>c.toUpperCase()).replace(/\bDestiantion\b/g,"Destination");
+  const dkey=d=>{const m=/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(d||"");return m?+(m[3].padStart(4,"20")+m[2].padStart(2,"0")+m[1].padStart(2,"0")):0;};
+  const cityOf=l=>{const p=String(l||"").split(",").map(x=>x.trim()).filter(x=>x&&!/^\d+$/.test(x)&&!/^\.+$/.test(x));return p.length?p[p.length-1]:"";};
   function cvHTML(d){
-    const s=d.summary||{}, ev=(d.events||[]).slice().reverse();
-    const delivered=/deliver/i.test(s.status||"")&&!/out for/i.test(s.status||"");
+    const s=d.summary||{}; let ev=(d.events||[]).map((e,i)=>({...e,i}));
+    ev.sort((x,y)=>dkey(y.date)-dkey(x.date)||(d.events.length&&dkey(d.events[0].date)>=dkey(d.events[d.events.length-1].date)?x.i-y.i:y.i-x.i));
+    const all=(s.status+" "+ev.map(e=>e.status).join(" ")).toLowerCase();
+    const step=/delivered/.test(all)&&!/undelivered|not delivered/.test(ev[0]?.status.toLowerCase()||"")&&/deliver/.test((ev[0]?.status||s.status||"").toLowerCase())?3:/out for deliver/.test((ev[0]?.status||"").toLowerCase())?2:ev.length>1||/dispatch|transit|received|forward/.test(all)?1:0;
+    const steps=[["✓","Booked"],["🚚","In transit"],["🛵","Out for delivery"],["🏁","Delivered"]];
     return `<div class="cv-box"><div class="cv-top"><div><small style="color:var(--muted)">Tracking no. <b style="font-family:ui-monospace,monospace">${esc(s.awb||"")}</b></small>
-      <h3>${delivered?"Delivered ✓":esc(s.status||"In transit")}</h3>${s.statusDate?`<small style="color:var(--muted)">Updated ${esc(s.statusDate)}</small>`:""}</div><span class="cv-tag">● Live</span></div>
-      ${s.origin||s.destination?`<div class="cv-route"><span>${esc(s.origin||"")}</span><i></i><span>${esc(s.destination||"")}</span></div>`:""}
-      ${s.booked?`<small style="color:var(--muted)">Sent on ${esc(s.booked)}</small>`:""}
-      ${ev.length?`<ul class="cv-ev">${ev.map(e=>`<li><b>${esc(e.status||"")}</b><small>${esc([e.location,e.date,e.time].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>`:""}
-    </div>`;
+      <h3>${steps[step][1]}</h3>${s.statusDate?`<small style="color:var(--muted)">Last update ${esc(s.statusDate)}</small>`:""}</div><span class="cv-tag">● Live</span></div>
+      <ol class="cv-steps">${steps.map((x,i)=>`<li class="${i<step?"done":i===step?"now":""}"><span>${i<step?"✓":x[0]}</span><small>${x[1]}</small></li>`).join("")}</ol>
+      <div class="cv-grid"><div><small>From</small><b>${esc(tc(s.origin))}</b></div><div><small>To</small><b>${esc(tc(s.destination))}</b></div><div><small>Booked on</small><b>${esc(s.booked||"")}</b></div><div><small>Courier</small><b>${esc(d.courier||"")}</b></div></div>
+    </div>
+    ${ev.length?`<div class="cv-box"><h4 style="margin:0 0 12px">Shipment history</h4><ul class="cv-ev">${ev.map(e=>`<li><div class="cv-d">🗓️ ${esc(e.date)}${e.time?" · "+esc(e.time):""}</div>${e.location?`<div class="cv-loc">📍 <b>${esc(tc(cityOf(e.location)))}</b><small>${esc(tc(e.location.replace(/(,\s*\d{10})+\s*$/,"").replace(/\s*,\s*,/g,",")))}</small></div>`:""}<div class="cv-st">${esc(tc(e.status))}</div></li>`).join("")}</ul></div>`:""}`;
   }
   async function cvFetch(q){
     const r=await fetch("/api/track?"+q,{cache:"no-store"}); const j=await r.json().catch(()=>({}));
@@ -874,15 +894,11 @@ html.fh #asfab{background:#2C1810}
   window.cvFetch=cvFetch; window.cvHTML=cvHTML;
   const awbOf=t=>{const n=String(t.trackNo||"").replace(/\s/g,""); if(/^\d{5,15}$/.test(n)) return "awb="+n; const m=/trackId=([^&#]+)/i.exec(t.trackUrl||""); return m?"tid="+encodeURIComponent(decodeURIComponent(m[1])):"";};
 
-  const oldLookup=openTrackLookup;
   openTrackLookup=function(e=""){
-    oldLookup(e);
-    const w=document.querySelector(".modal .wiz, #modal .wiz")||[...document.querySelectorAll(".wiz")].pop(); if(!w) return;
-    w.insertAdjacentHTML("beforeend",`<div class="trk-or">— or —</div>
-      <form class="form" onsubmit="cvLookup(event)"><label>Courier tracking number<input name="awb" required inputmode="numeric" placeholder="e.g. 14920564" autocomplete="off"></label>
-      <button class="btn btn-line full" type="submit">Track parcel</button><div class="err" id="cvErr"></div></form><div id="cvOut"></div>`);
-    const h=w.querySelector("h2"); if(h) h.textContent="Track your order";
-    const sub=w.querySelector(".sub"); if(sub) sub.textContent="Use your order number and phone, or just the courier tracking number we sent you.";
+    try{toggleMob(!1)}catch(x){}
+    showModal(`<div class="wiz"><h2>Track your order</h2><p class="sub">Enter the tracking number we sent you on WhatsApp.</p>
+      <form class="form" onsubmit="cvLookup(event)"><label>Tracking number<input name="awb" required inputmode="numeric" placeholder="e.g. 14920564" autocomplete="off" value="${esc(/^\d+$/.test(e)?e:"")}"></label>
+      <button class="btn btn-dark full" type="submit">Track</button><div class="err" id="cvErr"></div></form><div id="cvOut"></div></div>`);
   };
   window.cvLookup=async function(ev){
     ev.preventDefault(); const f=ev.target, n=f.awb.value.replace(/\s/g,""), out=$("#cvOut"), err=$("#cvErr"); err.textContent="";
@@ -890,7 +906,7 @@ html.fh #asfab{background:#2C1810}
     const b=f.querySelector("button"); b.disabled=true; b.textContent="Checking…";
     try{ out.innerHTML=cvHTML(await cvFetch("awb="+n)); out.scrollIntoView({behavior:"smooth",block:"start"}); }
     catch(x){ err.textContent=x.message; }
-    finally{ b.disabled=false; b.textContent="Track parcel"; }
+    finally{ b.disabled=false; b.textContent="Track"; }
   };
 
   const oldRender=renderTrack;
@@ -902,7 +918,7 @@ html.fh #asfab{background:#2C1810}
     cvFetch(q).then(d=>{const el=$("#cvLive"); if(el) el.innerHTML=cvHTML(d);}).catch(()=>{const el=$("#cvLive"); if(el) el.remove();});
   };
   if(/^#track$/.test(location.hash)) setTimeout(()=>openTrackLookup(),600);
-  const m=/^#awb\/(\d{5,15})$/.exec(location.hash); if(m) setTimeout(()=>{openTrackLookup(); const i=document.querySelector('#cvOut')&&document.querySelector('input[name=awb]'); if(i){i.value=m[1]; i.form.requestSubmit();}},600);
+  const m=/^#awb\/(\d{5,15})$/.exec(location.hash); if(m) setTimeout(()=>{openTrackLookup(); const i=document.querySelector('input[name=awb]'); if(i){i.value=m[1]; i.form.requestSubmit();}},600);
 })();
 </script>
 </body></html>

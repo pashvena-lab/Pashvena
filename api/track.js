@@ -13,8 +13,8 @@ function tables(html) {
     if (/<table\b/i.test(t)) continue; // only innermost tables
     const rows = [];
     (t.match(/<tr\b[\s\S]*?<\/tr>/gi) || []).forEach(tr => {
-      const cells = (tr.match(/<t[hd]\b[\s\S]*?<\/t[hd]>/gi) || []).map(decode);
-      if (cells.some(c => c)) rows.push(cells);
+      const raw = tr.match(/<t[hd]\b[\s\S]*?<\/t[hd]>/gi) || [], cells = raw.map(decode);
+      if (cells.some(c => c)) { cells.raw = raw; rows.push(cells); }
     });
     if (rows.length) out.push(rows);
   }
@@ -41,7 +41,26 @@ function summaryFrom(tbls) {
     if (/awb/.test(k) && !s.awb) s.awb = v; else if (/book/.test(k) && !s.booked) s.booked = v; else if (/origin/.test(k) && !s.origin) s.origin = v; else if (/destination/.test(k) && !s.destination) s.destination = v; else if (/^status|current status/.test(k) && !s.status) s.status = v; } });
   return Object.keys(s).length ? s : null;
 }
+const DATE = /\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/, TIME = /\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AP]M)?\b/i;
+function cardEvent(raw) {
+  const parts = raw.replace(/<br\s*\/?>/gi, "\n").split(/<\/?(?:div|p|span|li|b|strong|small|h\d|td|th|i|em|label)\b[^>]*>|\n/i).map(decode).map(x => x.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").trim()).filter(Boolean);
+  const di = parts.findIndex(x => DATE.test(x)); if (di < 0) return null;
+  const date = parts[di].match(DATE)[0], tm = parts.join(" ").match(TIME);
+  const rest = parts.filter((x, i) => i !== di && x !== date);
+  let li = rest.findIndex(x => /,/.test(x) && /\d{6}|courier|road|nagar|block|plot/i.test(x)); if (li < 0) li = rest.length > 1 ? 0 : -1;
+  const location = li >= 0 ? rest[li] : "", status = rest.filter((_, i) => i !== li).pop() || "";
+  return { date, time: tm ? tm[0] : "", location, status };
+}
+function cardsFrom(tbls) {
+  let best = [];
+  for (const t of tbls) {
+    const ev = t.filter(r => r.length === 1 && DATE.test(r[0])).map(r => cardEvent(r.raw[0])).filter(Boolean);
+    if (ev.length > best.length) best = ev;
+  }
+  return best;
+}
 function eventsFrom(tbls) {
+  const cards = cardsFrom(tbls); if (cards.length) return cards;
   let best = null;
   for (const t of tbls) {
     const hi = t.findIndex(r => r.some(c => /date/i.test(c)) && r.some(c => /status|activity|remark|detail|event|location|branch|station|city/i.test(c)));
