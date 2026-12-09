@@ -130,6 +130,9 @@
   "functions": {
     "api/tryon.js": {
       "maxDuration": 60
+    },
+    "api/track.js": {
+      "maxDuration": 20
     }
   }
 }

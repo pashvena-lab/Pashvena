@@ -39,6 +39,7 @@
 <a href="#designer" onclick="event.preventDefault();openDesigners()" id="navDesigner" style="display:none">Designers</a>
 <a href="#collsec" onclick="event.preventDefault();openCollections()" id="navColls" style="display:none">Collections</a>
 <a href="#fitting" onclick="event.preventDefault();fsOpen()" class="navFit" style="display:none">Fitting room</a>
+<a href="#track" onclick="event.preventDefault();openTrackLookup()" class="navTrack">📦 Track order</a>
 <a href="#custom" onclick="event.preventDefault();openCustomRequest()">✨ Create your own design</a>
 <a href="#reviews" onclick="event.preventDefault();go('reviews')">Reviews</a>
 <a href="#story" onclick="event.preventDefault();go('story')">Our Story</a>
@@ -61,7 +62,7 @@
 <div class="brand"><img class="brandimg" src="/logo.svg" alt="PM"><b>Pashvena</b><span>by Mehvish</span></div>
 <button class="x" onclick="toggleMob(false)" aria-label="Close menu">×</button>
 </div>
-<div id="mobAcct"></div>
+<button class="btn btn-dark full" style="margin:6px 0 10px" onclick="openTrackLookup()">📦 Track your order</button><div id="mobAcct"></div>
 <label style="display:flex;justify-content:space-between;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);font-size:15px">Currency
 <select onchange="setCur(this.value);$('#cur').value=this.value" id="mobCur" style="border:1px solid var(--line);padding:6px;background:#fff"><option value="INR">₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option><option value="AED">AED</option></select></label>
 <a href="#top" onclick="event.preventDefault();go('top')">Home</a>
@@ -839,4 +840,69 @@ html.fh .chips button,html.fh .toolbar button,html.fh .toolbar select{border-rad
 html.fh footer{background:#2C1810!important}html.fh footer h3,html.fh footer h4{color:#E0A030!important;letter-spacing:.18em}
 html.fh #asfab{background:#2C1810}
 </style>
+
+<style>
+.cv-box{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.cv-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cv-top h3{margin:2px 0 4px;font-size:20px}
+.cv-route{display:flex;align-items:center;gap:8px;margin:10px 0;font-weight:600}
+.cv-route i{flex:1;height:2px;background:linear-gradient(90deg,var(--ink,#222) 50%,var(--line) 50%);border-radius:2px}
+.cv-ev{list-style:none;margin:10px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line)}
+.cv-ev li{position:relative;margin:0 0 12px;font-size:14px}
+.cv-ev li:before{content:"";position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.cv-ev li:first-child:before{background:#1f8a4c;box-shadow:0 0 0 4px #1f8a4c33}
+.cv-ev small{display:block;color:var(--muted)}
+.cv-tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#eaf6ee;color:#1f8a4c;white-space:nowrap}
+.trk-or{text-align:center;color:var(--muted);font-size:13px;margin:14px 0 6px}
+</style>
+<script>
+(function(){
+  function cvHTML(d){
+    const s=d.summary||{}, ev=(d.events||[]).slice().reverse();
+    const delivered=/deliver/i.test(s.status||"")&&!/out for/i.test(s.status||"");
+    return `<div class="cv-box"><div class="cv-top"><div><small style="color:var(--muted)">Tracking no. <b style="font-family:ui-monospace,monospace">${esc(s.awb||"")}</b></small>
+      <h3>${delivered?"Delivered ✓":esc(s.status||"In transit")}</h3>${s.statusDate?`<small style="color:var(--muted)">Updated ${esc(s.statusDate)}</small>`:""}</div><span class="cv-tag">● Live</span></div>
+      ${s.origin||s.destination?`<div class="cv-route"><span>${esc(s.origin||"")}</span><i></i><span>${esc(s.destination||"")}</span></div>`:""}
+      ${s.booked?`<small style="color:var(--muted)">Sent on ${esc(s.booked)}</small>`:""}
+      ${ev.length?`<ul class="cv-ev">${ev.map(e=>`<li><b>${esc(e.status||"")}</b><small>${esc([e.location,e.date,e.time].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>`:""}
+    </div>`;
+  }
+  async function cvFetch(q){
+    const r=await fetch("/api/track?"+q,{cache:"no-store"}); const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error||"We couldn't load tracking right now."); return j;
+  }
+  window.cvFetch=cvFetch; window.cvHTML=cvHTML;
+  const awbOf=t=>{const n=String(t.trackNo||"").replace(/\s/g,""); if(/^\d{5,15}$/.test(n)) return "awb="+n; const m=/trackId=([^&#]+)/i.exec(t.trackUrl||""); return m?"tid="+encodeURIComponent(decodeURIComponent(m[1])):"";};
+
+  const oldLookup=openTrackLookup;
+  openTrackLookup=function(e=""){
+    oldLookup(e);
+    const w=document.querySelector(".modal .wiz, #modal .wiz")||[...document.querySelectorAll(".wiz")].pop(); if(!w) return;
+    w.insertAdjacentHTML("beforeend",`<div class="trk-or">— or —</div>
+      <form class="form" onsubmit="cvLookup(event)"><label>Courier tracking number<input name="awb" required inputmode="numeric" placeholder="e.g. 14920564" autocomplete="off"></label>
+      <button class="btn btn-line full" type="submit">Track parcel</button><div class="err" id="cvErr"></div></form><div id="cvOut"></div>`);
+    const h=w.querySelector("h2"); if(h) h.textContent="Track your order";
+    const sub=w.querySelector(".sub"); if(sub) sub.textContent="Use your order number and phone, or just the courier tracking number we sent you.";
+  };
+  window.cvLookup=async function(ev){
+    ev.preventDefault(); const f=ev.target, n=f.awb.value.replace(/\s/g,""), out=$("#cvOut"), err=$("#cvErr"); err.textContent="";
+    if(!/^\d{5,15}$/.test(n)){err.textContent="Please enter the tracking number (numbers only).";return;}
+    const b=f.querySelector("button"); b.disabled=true; b.textContent="Checking…";
+    try{ out.innerHTML=cvHTML(await cvFetch("awb="+n)); out.scrollIntoView({behavior:"smooth",block:"start"}); }
+    catch(x){ err.textContent=x.message; }
+    finally{ b.disabled=false; b.textContent="Track parcel"; }
+  };
+
+  const oldRender=renderTrack;
+  renderTrack=function(e){
+    oldRender(e);
+    const t=TRK&&TRK.t; if(!t) return; const q=awbOf(t); if(!q) return;
+    const box=[...document.querySelectorAll("#trk .trk-box")].find(x=>/🚚/.test(x.textContent)); if(!box) return;
+    box.insertAdjacentHTML("afterend",'<div id="cvLive"><small style="color:var(--muted)">Loading live courier updates…</small></div>');
+    cvFetch(q).then(d=>{const el=$("#cvLive"); if(el) el.innerHTML=cvHTML(d);}).catch(()=>{const el=$("#cvLive"); if(el) el.remove();});
+  };
+  if(/^#track$/.test(location.hash)) setTimeout(()=>openTrackLookup(),600);
+  const m=/^#awb\/(\d{5,15})$/.exec(location.hash); if(m) setTimeout(()=>{openTrackLookup(); const i=document.querySelector('#cvOut')&&document.querySelector('input[name=awb]'); if(i){i.value=m[1]; i.form.requestSubmit();}},600);
+})();
+</script>
 </body></html>
