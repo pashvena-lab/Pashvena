@@ -898,12 +898,31 @@ html.fh #asfab{background:#2C1810}
     const heads=[["📦","Your order is packed","It's with the courier and will be on its way soon."],["🚚","Your order is on the way","It's travelling to you. We'll keep this page updated."],["🛵","Arriving today!","Your order is out for delivery. Please keep your phone close."],["🎉","Delivered!","Hope you love it. Thank you for shopping with Pashvena."]][step];
     const steps=["Packed","On the way","Out for delivery","Delivered"], pct=[8,40,72,100][step];
     const from=place(s.origin), to=place(s.destination);
+    const DAY=864e5, today=new Date(); today.setHours(0,0,0,0);
+    const last=toDate(ev[0]?.date||s.statusDate)||today, booked=toDate(s.booked)||last;
+    const latestMsg=ev[0]?plain(ev[0])[1].toLowerCase():"", dl=to.toLowerCase();
+    let a,b,next=[];
+    if(step===2){a=b=today;next=[["🎉","Delivered to your door",today,today]];}
+    else if(step<2){
+      const atDest=dl&&new RegExp("^reached "+dl).test(latestMsg), toDest=dl&&latestMsg.includes("to "+dl);
+      if(atDest){a=new Date(+last+DAY);b=new Date(+last+2*DAY);next=[["🛵","Out for delivery in "+to,a,a],["🎉","Delivered to your door",a,b]];}
+      else if(toDest){a=new Date(+last+DAY);b=new Date(+last+2*DAY);next=[["📍","Reaches "+to,a,a],["🛵","Out for delivery",a,b],["🎉","Delivered to your door",a,b]];}
+      else{a=new Date(+booked+4*DAY);b=new Date(+booked+6*DAY);next=[...(step===0?[["🚚","Leaves "+(from||"Kashmir"),new Date(+booked+DAY),new Date(+booked+DAY)]]:[]),["📍","Reaches "+(to||"your city"),new Date(+a-DAY),new Date(+b-DAY)],["🛵","Out for delivery",a,b],["🎉","Delivered to your door",a,b]];}
+      if(b<today){a=today;b=new Date(+today+DAY);next=next.map(x=>[x[0],x[1],x[2]<today?today:x[2],x[3]<today?b:x[3]]);}
+      if(a<today)a=today;
+    }
+    const day=x=>x.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+    const rng=(x,y)=>+x===+y?(+x===+today?"Today":day(x)):`${day(x)} – ${day(y)}`;
+    const etaHTML=step===3?"":`<div class="tv-eta"><small>${step===2?"Arriving":"Expected delivery"}</small><b>${rng(a,b)}</b></div>`;
+    const nextHTML=next.length?`<h4 class="tv-h">What happens next</h4><ul class="tv-ev tv-next">${next.map(x=>`<li><span class="tv-dot">${x[0]}</span><div><b>${esc(x[1])}</b><small>Expected ${rng(x[2],x[3])}</small></div></li>`).join("")}</ul><p class="tv-note">Dates are our best estimate and can change with weather or courier delays. This page updates by itself.</p>`:"";
     return `<div class="tv">
       <div class="tv-hero"><div class="tv-ic">${heads[0]}</div><h3>${heads[1]}</h3><p>${heads[2]}</p>
+        ${etaHTML}
         ${from||to?`<div class="tv-route"><span>${esc(from)}</span><div class="tv-bar"><i style="width:${pct}%"></i><b style="left:${pct}%">${step===3?"🏠":"🚚"}</b></div><span>${esc(to)}</span></div>`:""}
       </div>
       <ol class="tv-steps">${steps.map((x,i)=>`<li class="${i<step||step===3?"done":i===step?"now":""}"><span>${i<step||step===3?"✓":i+1}</span><small>${x}</small></li>`).join("")}</ol>
       <div class="tv-facts"><div><small>Tracking number</small><b>${esc(s.awb||"")}</b></div><div><small>Sent on</small><b>${nice(s.booked)}</b></div><div><small>Last update</small><b>${nice(s.statusDate||ev[0]?.date)}</b></div></div>
+      ${nextHTML}
       ${ev.length?`<h4 class="tv-h">What's happened so far</h4><ul class="tv-ev">${ev.map((e,i)=>{const[p,msg,city]=plain(e);return`<li class="${i?"":"latest"}"><span class="tv-dot">${p}</span><div><b>${esc(msg)}</b><small>${nice(e.date)}${e.time?" · "+esc(e.time):""}${city?" · "+esc(city):""}</small>${i?"":`<em>Latest</em>`}</div></li>`}).join("")}</ul>`:""}
       <a class="btn btn-wa full" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent("Hi Pashvena, I have a question about my parcel "+(s.awb||"")+".")}">Questions? WhatsApp us</a>
     </div>`;
@@ -966,6 +985,13 @@ html.fh #asfab{background:#2C1810}
 .tv-facts small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
 .tv-facts b{font-size:14px}
 .tv-h{margin:18px 0 10px;font-size:16px}
+.tv-eta{display:inline-block;margin-top:14px;background:#fff;color:#561c24;border-radius:14px;padding:8px 16px}
+.tv-eta small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.tv-eta b{font-size:18px}
+.tv-next .tv-dot{background:#fff;border:2px dashed #d9cfc8;filter:grayscale(.3)}
+.tv-next li:not(:last-child):before{background:repeating-linear-gradient(#d9cfc8 0 4px,transparent 4px 8px)}
+.tv-next b{color:#444}
+.tv-note{font-size:12px;color:var(--muted);margin:-4px 0 6px;background:#faf6f2;border-radius:10px;padding:8px 10px}
 .tv-ev{list-style:none;margin:0;padding:0}
 .tv-ev li{display:flex;gap:12px;position:relative;padding-bottom:18px}
 .tv-ev li:not(:last-child):before{content:"";position:absolute;left:19px;top:40px;bottom:2px;width:2px;background:var(--line)}
