@@ -1206,4 +1206,90 @@ html.fh #asfab{background:#2C1810}
   setTimeout(()=>{try{steppers()}catch(e){}},400);
 })();
 </script>
+
+<style>
+.thumb .fitbtn{display:none!important}
+.frbtn{position:absolute;left:8px;bottom:8px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;transition:transform .2s,background .2s}
+.frbtn svg{width:22px;height:22px}
+.frbtn:active{transform:scale(.9)}
+.frbtn.on{background:#561c24}.frbtn.on svg path{stroke:#fff}
+#frp{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;width:min(230px,58vw);background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(40,10,15,.35);overflow:hidden;transform:translateY(30px) scale(.9);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,1.2,.4,1),opacity .3s,width .45s cubic-bezier(.2,.9,.3,1)}
+#frp.on{transform:none;opacity:1;pointer-events:auto}
+#frp.big{width:min(420px,92vw)}
+#frp .frh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#561c24;font-weight:600}
+#frp .frh small{display:block;font-size:10px;letter-spacing:.05em;text-transform:none;color:#8a7f78;font-weight:400}
+#frp .frh button{border:0;background:#f4eeea;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px}
+#frp .frstage{position:relative;aspect-ratio:3/4;background:radial-gradient(120% 80% at 50% 0%,#fbf7f2,#ece4da);overflow:hidden;cursor:zoom-in}
+#frp.big .frstage{cursor:zoom-out}
+#frp .frstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.3,1)}
+#frp .frstage img.out{opacity:0;transform:scale(1.06)}
+#frp .frstage img.in{animation:frIn .6s cubic-bezier(.2,.9,.3,1)}
+@keyframes frIn{from{opacity:0;transform:translateY(16px) scale(.96);filter:blur(4px)}}
+#frp .frstage .stand{position:absolute;left:50%;bottom:0;width:60%;height:14px;margin-left:-30%;background:radial-gradient(closest-side,rgba(0,0,0,.25),transparent);}
+#frp .frtag{position:absolute;left:10px;top:10px;background:#561c24;color:#fff;font-size:10px;letter-spacing:.12em;padding:4px 8px;border-radius:20px;text-transform:uppercase}
+#frp .frinfo{padding:10px 12px 12px}
+#frp .frinfo b{display:block;font-size:14px;line-height:1.3;max-height:2.6em;overflow:hidden}
+#frp .frinfo span{color:#561c24;font-weight:600;font-size:14px}
+#frp .frinfo .row{display:flex;gap:6px;margin-top:8px}
+#frp .frinfo .row button{flex:1;height:38px;border:0;border-radius:10px;font-size:12px;letter-spacing:.06em;cursor:pointer}
+#frp .frinfo .add{background:#561c24;color:#fff}
+#frp .frinfo .view{background:#f4eeea;color:#561c24}
+#frp .frstrip{display:flex;gap:6px;padding:0 12px 12px;overflow-x:auto;scrollbar-width:none}
+#frp .frstrip img{width:38px;height:48px;object-fit:cover;border-radius:6px;opacity:.55;cursor:pointer;border:2px solid transparent;flex:none}
+#frp .frstrip img.cur{opacity:1;border-color:#561c24}
+.frfly{position:fixed;z-index:9001;pointer-events:none;border-radius:10px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.3);transition:all .75s cubic-bezier(.5,-.15,.3,1)}
+.frfly img{width:100%;height:100%;object-fit:cover}
+body:has(#frp.on) .wafab{opacity:0;pointer-events:none}
+@media (min-width:900px){#frp{bottom:24px;width:250px}#frp.big{width:400px}}
+</style>
+<script>
+(function(){
+  const HANG='<svg viewBox="0 0 24 24" fill="none"><path d="M12 5.2a1.9 1.9 0 1 1 1.9 1.9c-.9 0-1.9.6-1.9 1.6v.8m0 0L3.4 15.6c-.9.7-.4 2.1.7 2.1h15.8c1.1 0 1.6-1.4.7-2.1L12 9.5Z" stroke="#561c24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const FR={id:null,ci:0,tried:[]};
+  const pic=(p,ci)=>{try{const m=(colourOf(p,ci).media||[]).find(x=>x&&x.type!=="video"&&x.url);return m?m.url:"";}catch(e){return ""}};
+  const wearPic=(p,ci)=>p.modelImg||pic(p,ci);
+  function buttons(){
+    document.querySelectorAll("article.card .thumb").forEach(t=>{
+      if(t.querySelector(".frbtn")) return;
+      const m=/openProduct\('([^']+)',(\d+)\)/.exec(t.getAttribute("onclick")||""); if(!m) return;
+      const p=byId(m[1]); if(!p||!wearPic(p,+m[2])) return;
+      const b=document.createElement("button"); b.type="button"; b.className="frbtn"+(FR.id===m[1]?" on":""); b.setAttribute("aria-label","Try in fitting room"); b.innerHTML=HANG;
+      b.onclick=ev=>{ev.stopPropagation(); frTry(m[1],+m[2],t);};
+      t.appendChild(b);
+    });
+  }
+  function panel(){
+    let el=document.getElementById("frp"); if(el) return el;
+    el=document.createElement("div"); el.id="frp"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Fitting room");
+    el.innerHTML=`<div class="frh"><div>Fitting room<small>See the full look</small></div><button type="button" aria-label="Close" onclick="frClose()">✕</button></div>
+      <div class="frstage" onclick="document.getElementById('frp').classList.toggle('big')"><i class="stand"></i></div><div class="frinfo"></div><div class="frstrip"></div>`;
+    document.body.appendChild(el); return el;
+  }
+  window.frTry=function(id,ci,from){
+    const p=byId(id); if(!p) return; const src=wearPic(p,ci), el=panel(), first=!el.classList.contains("on");
+    FR.id=id; FR.ci=ci; FR.tried=[id,...FR.tried.filter(x=>x!==id)].slice(0,8);
+    el.classList.add("on");
+    const st=el.querySelector(".frstage");
+    const swap=()=>{ st.querySelectorAll("img").forEach(i=>{i.classList.add("out"); setTimeout(()=>i.remove(),500);});
+      const im=new Image(); im.alt="Full look"; im.className="in"; im.src=src; st.insertBefore(im,st.querySelector(".stand"));
+      let tag=st.querySelector(".frtag"); if(!tag){tag=document.createElement("span");tag.className="frtag";st.appendChild(tag);} tag.textContent=p.modelImg?"Full look":"On display"; };
+    // garment flies from the card into the fitting room
+    const cardImg=from&&(from.querySelector("img")||from), r=cardImg&&cardImg.getBoundingClientRect();
+    if(r&&r.width&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const f=document.createElement("div"); f.className="frfly"; f.innerHTML=`<img src="${esc(pic(p,ci)||src)}" alt="">`;
+      Object.assign(f.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"}); document.body.appendChild(f);
+      setTimeout(()=>{ const t=st.getBoundingClientRect(); Object.assign(f.style,{left:t.left+t.width*.2+"px",top:t.top+t.height*.15+"px",width:t.width*.6+"px",height:t.height*.7+"px",opacity:".2",borderRadius:"40px"}); }, first?120:20);
+      setTimeout(()=>{ f.remove(); swap(); }, first?820:720);
+    } else swap();
+    el.querySelector(".frinfo").innerHTML=`<b>${esc(p.name)}</b><span>${money(priceOf(p,ci))}</span>
+      <div class="row"><button type="button" class="add" onclick="add('${p.id}',${ci})">Add to bag</button><button type="button" class="view" onclick="openProduct('${p.id}',${ci})">Details</button></div>`;
+    el.querySelector(".frstrip").innerHTML=FR.tried.length>1?FR.tried.map(x=>{const q=byId(x);return q?`<img src="${esc(pic(q,0)||wearPic(q,0))}" class="${x===id?"cur":""}" alt="" onclick="frTry('${x}',0)">`:""}).join(""):"";
+    document.querySelectorAll(".frbtn").forEach(b=>b.classList.toggle("on",b.parentNode.getAttribute("onclick")?.includes("'"+id+"'")));
+  };
+  window.frClose=function(){ const el=document.getElementById("frp"); if(el){el.classList.remove("on","big");} FR.id=null; document.querySelectorAll(".frbtn.on").forEach(b=>b.classList.remove("on")); };
+  const r2=render; render=function(){ const x=r2.apply(this,arguments); try{buttons()}catch(e){} return x; };
+  setTimeout(()=>{try{buttons()}catch(e){}},500);
+  new MutationObserver(()=>{ clearTimeout(window.__frT); window.__frT=setTimeout(()=>{try{buttons()}catch(e){}},120); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>
