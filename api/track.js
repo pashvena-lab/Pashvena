@@ -47,8 +47,7 @@ function cardEvent(raw) {
   const di = parts.findIndex(x => DATE.test(x)); if (di < 0) return null;
   const date = parts[di].match(DATE)[0], tm = parts.join(" ").match(TIME);
   const rest = parts.filter((x, i) => i !== di && x !== date);
-  let li = rest.findIndex(x => /,/.test(x) && /\d{6}|courier|road|nagar|block|plot/i.test(x)); if (li < 0) li = rest.length > 1 ? 0 : -1;
-  const location = li >= 0 ? rest[li] : "", status = rest.filter((_, i) => i !== li).pop() || "";
+  const status = rest.length ? rest[rest.length - 1] : "", location = rest.slice(0, -1).join(" ").replace(/\s+/g, " ").trim();
   return { date, time: tm ? tm[0] : "", location, status };
 }
 function cardsFrom(tbls) {
