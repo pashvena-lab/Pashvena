@@ -874,18 +874,39 @@ html.fh #asfab{background:#2C1810}
   const tc=x=>String(x||"").toLowerCase().replace(/\b([a-z])/g,c=>c.toUpperCase()).replace(/\bDestiantion\b/g,"Destination");
   const dkey=d=>{const m=/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(d||"");return m?+(m[3].padStart(4,"20")+m[2].padStart(2,"0")+m[1].padStart(2,"0")):0;};
   const cityOf=l=>{const p=String(l||"").split(",").map(x=>x.trim()).filter(x=>x&&!/^\d+$/.test(x)&&!/^\.+$/.test(x));return p.length?p[p.length-1]:"";};
+  const toDate=d=>{const m=/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(d||"");return m?new Date(+m[3].padStart(4,"20"),m[2]-1,+m[1]):null;};
+  const nice=d=>{const x=toDate(d);return x?x.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}):esc(d||"");};
+  const place=x=>{x=tc(String(x||"").replace(/\bU\s?P\b/i,"Uttar Pradesh").replace(/\bJ\s?&?\s?K\b/i,"Kashmir").trim());return x;};
+  function plain(e){
+    const t=String(e.status||"").toUpperCase(), city=place(cityOf(e.location));
+    let m;
+    if(/UNDELIVER|NOT DELIVER|RETURN|RTO/.test(t)) return ["⚠️","There was a delivery problem — we're on it",city];
+    if(/OUT FOR DELIVER/.test(t)) return ["🛵","Out for delivery — arriving today",city];
+    if(/DELIVERED/.test(t)) return ["🎉","Delivered! Enjoy your Pashvena piece",city];
+    if((m=/FOR (?:DESTI\w*\s+)?(.+?)\s+FROM\s+(.+)$/.exec(t))) return ["🚚",`Left ${place(m[2])}, on the way to ${place(m[1])}`,""];
+    if((m=/RECEIVED AT\s+([A-Z ]+?)(?:\s+IN\b|$)/.exec(t))) return ["📍",`Reached ${place(m[1])}`,""];
+    if(/BOOK/.test(t)) return ["📦","Packed and picked up by courier",city];
+    if(/TRANSIT|DISPATCH|FORWARD/.test(t)) return ["🚚","On the way",city];
+    return ["📍",tc(e.status),city];
+  }
   function cvHTML(d){
     const s=d.summary||{}; let ev=(d.events||[]).map((e,i)=>({...e,i}));
-    ev.sort((x,y)=>dkey(y.date)-dkey(x.date)||(d.events.length&&dkey(d.events[0].date)>=dkey(d.events[d.events.length-1].date)?x.i-y.i:y.i-x.i));
-    const all=(s.status+" "+ev.map(e=>e.status).join(" ")).toLowerCase();
-    const step=/delivered/.test(all)&&!/undelivered|not delivered/.test(ev[0]?.status.toLowerCase()||"")&&/deliver/.test((ev[0]?.status||s.status||"").toLowerCase())?3:/out for deliver/.test((ev[0]?.status||"").toLowerCase())?2:ev.length>1||/dispatch|transit|received|forward/.test(all)?1:0;
-    const steps=[["✓","Booked"],["🚚","In transit"],["🛵","Out for delivery"],["🏁","Delivered"]];
-    return `<div class="cv-box"><div class="cv-top"><div><small style="color:var(--muted)">Tracking no. <b style="font-family:ui-monospace,monospace">${esc(s.awb||"")}</b></small>
-      <h3>${steps[step][1]}</h3>${s.statusDate?`<small style="color:var(--muted)">Last update ${esc(s.statusDate)}</small>`:""}</div><span class="cv-tag">● Live</span></div>
-      <ol class="cv-steps">${steps.map((x,i)=>`<li class="${i<step?"done":i===step?"now":""}"><span>${i<step?"✓":x[0]}</span><small>${x[1]}</small></li>`).join("")}</ol>
-      <div class="cv-grid"><div><small>From</small><b>${esc(tc(s.origin))}</b></div><div><small>To</small><b>${esc(tc(s.destination))}</b></div><div><small>Booked on</small><b>${esc(s.booked||"")}</b></div><div><small>Courier</small><b>${esc(d.courier||"")}</b></div></div>
-    </div>
-    ${ev.length?`<div class="cv-box"><h4 style="margin:0 0 12px">Shipment history</h4><ul class="cv-ev">${ev.map(e=>`<li><div class="cv-d">🗓️ ${esc(e.date)}${e.time?" · "+esc(e.time):""}</div>${e.location?`<div class="cv-loc">📍 <b>${esc(tc(cityOf(e.location)))}</b><small>${esc(tc(e.location.replace(/(,\s*\d{10})+\s*$/,"").replace(/\s*,\s*,/g,",")))}</small></div>`:""}<div class="cv-st">${esc(tc(e.status))}</div></li>`).join("")}</ul></div>`:""}`;
+    const desc=d.events.length>1&&dkey(d.events[0].date)>=dkey(d.events[d.events.length-1].date);
+    ev.sort((x,y)=>dkey(y.date)-dkey(x.date)||(desc?x.i-y.i:y.i-x.i));
+    const top=(ev[0]?.status||s.status||"").toLowerCase(), all=(s.status+" "+ev.map(e=>e.status).join(" ")).toLowerCase();
+    const step=/delivered/.test(top)&&!/undeliver|not deliver/.test(top)?3:/out for deliver/.test(top)?2:ev.length>1||/dispatch|transit|received|forward/.test(all)?1:0;
+    const heads=[["📦","Your order is packed","It's with the courier and will be on its way soon."],["🚚","Your order is on the way","It's travelling to you. We'll keep this page updated."],["🛵","Arriving today!","Your order is out for delivery. Please keep your phone close."],["🎉","Delivered!","Hope you love it. Thank you for shopping with Pashvena."]][step];
+    const steps=["Packed","On the way","Out for delivery","Delivered"], pct=[8,40,72,100][step];
+    const from=place(s.origin), to=place(s.destination);
+    return `<div class="tv">
+      <div class="tv-hero"><div class="tv-ic">${heads[0]}</div><h3>${heads[1]}</h3><p>${heads[2]}</p>
+        ${from||to?`<div class="tv-route"><span>${esc(from)}</span><div class="tv-bar"><i style="width:${pct}%"></i><b style="left:${pct}%">${step===3?"🏠":"🚚"}</b></div><span>${esc(to)}</span></div>`:""}
+      </div>
+      <ol class="tv-steps">${steps.map((x,i)=>`<li class="${i<step||step===3?"done":i===step?"now":""}"><span>${i<step||step===3?"✓":i+1}</span><small>${x}</small></li>`).join("")}</ol>
+      <div class="tv-facts"><div><small>Tracking number</small><b>${esc(s.awb||"")}</b></div><div><small>Sent on</small><b>${nice(s.booked)}</b></div><div><small>Last update</small><b>${nice(s.statusDate||ev[0]?.date)}</b></div></div>
+      ${ev.length?`<h4 class="tv-h">What's happened so far</h4><ul class="tv-ev">${ev.map((e,i)=>{const[p,msg,city]=plain(e);return`<li class="${i?"":"latest"}"><span class="tv-dot">${p}</span><div><b>${esc(msg)}</b><small>${nice(e.date)}${e.time?" · "+esc(e.time):""}${city?" · "+esc(city):""}</small>${i?"":`<em>Latest</em>`}</div></li>`}).join("")}</ul>`:""}
+      <a class="btn btn-wa full" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent("Hi Pashvena, I have a question about my parcel "+(s.awb||"")+".")}">Questions? WhatsApp us</a>
+    </div>`;
   }
   async function cvFetch(q){
     const r=await fetch("/api/track?"+q,{cache:"no-store"}); const j=await r.json().catch(()=>({}));
@@ -921,4 +942,37 @@ html.fh #asfab{background:#2C1810}
   const m=/^#awb\/(\d{5,15})$/.exec(location.hash); if(m) setTimeout(()=>{openTrackLookup(); const i=document.querySelector('input[name=awb]'); if(i){i.value=m[1]; i.form.requestSubmit();}},600);
 })();
 </script>
+<style>
+.tv{margin-top:14px}
+.tv-hero{background:linear-gradient(135deg,#561c24,#8a3a44);color:#fff;border-radius:18px;padding:22px 18px 18px;text-align:center}
+.tv-ic{font-size:40px;line-height:1}
+.tv-hero h3{color:#fff;margin:8px 0 4px;font-size:22px}
+.tv-hero p{margin:0;opacity:.88;font-size:14px}
+.tv-route{display:flex;align-items:center;gap:10px;margin-top:18px;font-weight:600;font-size:14px}
+.tv-bar{flex:1;height:6px;background:#ffffff40;border-radius:6px;position:relative}
+.tv-bar i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:6px}
+.tv-bar b{position:absolute;top:50%;transform:translate(-50%,-55%) scaleX(-1);font-size:22px;animation:tvb 1.6s ease-in-out infinite}
+@keyframes tvb{50%{transform:translate(-50%,-70%) scaleX(-1)}}
+.tv-steps{display:flex;list-style:none;padding:0;margin:18px 0 6px;position:relative}
+.tv-steps:before{content:"";position:absolute;left:12%;right:12%;top:15px;height:3px;background:var(--line);border-radius:3px}
+.tv-steps li{flex:1;text-align:center;position:relative}
+.tv-steps span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--line);color:var(--muted);font-weight:700;font-size:14px}
+.tv-steps li.done span{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.tv-steps li.now span{background:#561c24;border-color:#561c24;color:#fff;box-shadow:0 0 0 6px #561c2422}
+.tv-steps small{display:block;font-size:12px;margin-top:6px;color:var(--muted);line-height:1.2}
+.tv-steps li.done small,.tv-steps li.now small{color:#222;font-weight:700}
+.tv-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.tv-facts div{background:#faf6f2;border-radius:12px;padding:10px 8px;text-align:center}
+.tv-facts small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.tv-facts b{font-size:14px}
+.tv-h{margin:18px 0 10px;font-size:16px}
+.tv-ev{list-style:none;margin:0;padding:0}
+.tv-ev li{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.tv-ev li:not(:last-child):before{content:"";position:absolute;left:19px;top:40px;bottom:2px;width:2px;background:var(--line)}
+.tv-dot{flex:none;width:40px;height:40px;border-radius:50%;background:#f4eeea;display:grid;place-items:center;font-size:18px}
+.tv-ev li.latest .tv-dot{background:#561c24;box-shadow:0 0 0 5px #561c241f}
+.tv-ev b{display:block;font-size:15px;line-height:1.35;margin-top:2px}
+.tv-ev small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.tv-ev em{display:inline-block;font-style:normal;font-size:11px;background:#eaf6ee;color:#1f8a4c;padding:2px 8px;border-radius:20px;margin-top:6px}
+</style>
 </body></html>
