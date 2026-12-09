@@ -914,7 +914,7 @@ html.fh #asfab{background:#2C1810}
     const day=x=>x.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
     const rng=(x,y)=>+x===+y?(+x===+today?"Today":day(x)):`${day(x)} – ${day(y)}`;
     const etaHTML=step===3?"":`<div class="tv-eta"><small>${step===2?"Arriving":"Expected delivery"}</small><b>${rng(a,b)}</b></div>`;
-    const nextHTML=next.length?`<h4 class="tv-h">What happens next</h4><ul class="tv-ev tv-next">${next.map(x=>`<li><span class="tv-dot">${x[0]}</span><div><b>${esc(x[1])}</b><small>Expected ${rng(x[2],x[3])}</small></div></li>`).join("")}</ul><p class="tv-note">Dates are our best estimate and can change with weather or courier delays. This page updates by itself.</p>`:"";
+    const nextHTML=next.length?`<details class="tv-more"><summary><span>🔮 What happens next</span><i>Tap to see</i></summary><ul class="tv-ev tv-next">${next.map(x=>`<li><span class="tv-dot">${x[0]}</span><div><b>${esc(x[1])}</b><small>Expected ${rng(x[2],x[3])}</small></div></li>`).join("")}</ul><p class="tv-note">Dates are our best estimate and can change with weather or courier delays. This page updates by itself.</p></details>`:"";
     return `<div class="tv">
       <div class="tv-hero"><div class="tv-ic">${heads[0]}</div><h3>${heads[1]}</h3><p>${heads[2]}</p>
         ${etaHTML}
@@ -991,6 +991,14 @@ html.fh #asfab{background:#2C1810}
 .tv-next .tv-dot{background:#fff;border:2px dashed #d9cfc8;filter:grayscale(.3)}
 .tv-next li:not(:last-child):before{background:repeating-linear-gradient(#d9cfc8 0 4px,transparent 4px 8px)}
 .tv-next b{color:#444}
+.tv-more{margin:16px 0 4px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:#fff}
+.tv-more summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 0;cursor:pointer;font-weight:700;font-size:15px}
+.tv-more summary::-webkit-details-marker{display:none}
+.tv-more summary i{font-style:normal;font-weight:500;font-size:12px;color:#561c24;background:#f6eeee;border-radius:20px;padding:4px 10px}
+.tv-more summary i:after{content:" ▾"}
+.tv-more[open] summary i:after{content:" ▴"}
+.tv-more[open] summary i{font-size:0;padding:4px 8px}.tv-more[open] summary i:after{font-size:12px;content:"Hide ▴"}
+.tv-more .tv-next{margin-top:2px}
 .tv-note{font-size:12px;color:var(--muted);margin:-4px 0 6px;background:#faf6f2;border-radius:10px;padding:8px 10px}
 .tv-ev{list-style:none;margin:0;padding:0}
 .tv-ev li{display:flex;gap:12px;position:relative;padding-bottom:18px}
