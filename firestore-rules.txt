@@ -174,16 +174,26 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
     // team expenses book: only people who know the expenses password can open it (the password itself is never stored)
+    function expKey(book) { return book == "88fe813dd8d2ec171e169fb1dda181904215a998"; }
     function okExpense(d) {
-      return d.keys().hasOnly(["date","cat","item","shop","amount","meters","qty","forWhat","paidBy","pay","note","by","at","receipt"])
+      return d.keys().hasOnly(["date","cat","item","shop","amount","meters","qty","forWhat","paidBy","pay","note","by","at","receipt","edited","editedBy"])
         && d.amount is number && d.amount > 0 && d.amount < 10000000
         && d.date is string && d.date.size() == 10 && d.cat is string && d.cat.size() <= 40
         && d.by is string && d.by.size() <= 40 && d.receipt is string && d.receipt.size() < 950000;
     }
     match /expbook/{book}/items/{id} {
-      allow read: if book == "88fe813dd8d2ec171e169fb1dda181904215a998" || canView();
-      allow create: if book == "88fe813dd8d2ec171e169fb1dda181904215a998" && okExpense(request.resource.data);
-      allow update, delete: if isAdmin();
+      allow read: if expKey(book) || canView();
+      allow create, update: if (expKey(book) || isAdmin()) && okExpense(request.resource.data);
+      allow delete: if expKey(book) || isAdmin();
+    }
+    // record of every add / edit / delete: can be added to, never changed or removed
+    match /expbook/{book}/log/{id} {
+      allow read: if expKey(book) || canView();
+      allow create: if (expKey(book) || isAdmin())
+        && request.resource.data.keys().hasOnly(["at","by","action","item","label","changes","before"])
+        && request.resource.data.action in ["add","edit","delete","restore"]
+        && request.resource.data.by is string && request.resource.data.by.size() <= 40;
+      allow update, delete: if false;
     }
   }
 }
