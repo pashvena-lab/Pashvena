@@ -282,6 +282,9 @@ function renderCatCircles(){
   if(typeof crewelItems==="function"&&crewelItems().length)items.push({l:"Crewel Work",img:ccImg(crewelItems()),k:"Crewel",on:"go('shop','Crewel')"});
   if(typeof designersList==="function"&&designersList().length)items.push({l:"Designers",em:"🎨",ik:"designers",on:"openDesigners()"});
   items.push({l:"Design your own",em:"✨",ik:"custom",on:"openCustomRequest()"});
+  const CC=window.CATCFG||{}; (CC.extra||[]).forEach(x=>items.splice(items.length-1,0,{l:x.l,img:x.img||"",em:x.img?"":(x.em||"⭐"),ik:x.k,on:`ccGo('${esc(x.k)}')`}));
+  for(let n=items.length-1;n>=0;n--){ if((CC.hidden||[]).includes(items[n].ik||items[n].k)) items.splice(n,1); }
+  if(CC.order&&CC.order.length){ const pos=k=>{const i=CC.order.indexOf(k);return i<0?999:i}; items.sort((a,b)=>pos(a.ik||a.k)-pos(b.ik||b.k)); }
   items.forEach(i=>{const ic=(typeof CATICONS!=="undefined"&&CATICONS)?CATICONS[i.ik||i.k]:"";if(ic){i.img=ic;i.em="";i.custom=1}});
   const html=`<div class="catgrid2" role="list">${items.map(i=>`<button class="cc ${i.k&&i.k===shopCat?"on":""}" role="listitem" onclick="${i.on}"><span class="ci ${i.em?"em":""} ${i.deal?"deal":""} ${i.custom?"cu":""}">${i.em?i.em:i.img?`<img src="${esc(i.img)}" alt="" loading="lazy" decoding="async">`:"🧣"}${i.deal?'<span class="bdg">SALE</span>':""}</span><b>${esc(i.l)}</b></button>`).join("")}</div>`;
   if(h._k!==html){h._k=html;h.innerHTML=html}}
@@ -343,9 +346,13 @@ function renderColls(){const h=document.getElementById("colls");if(!h)return;con
 
 <script>
 /* Custom icons for the home category circles, uploaded in /admin → Home icons */
+function ccGo(k){const x=((window.CATCFG||{}).extra||[]).find(e=>e.k===k);if(!x)return;const [t,...r]=String(x.to||"").split(":"),v=r.join(":");
+  if(t==="cat")go("shop",v);else if(t==="deals")go("shop","Deals");else if(t==="designers")openDesigners();else if(t==="collections")openCollections();else if(t==="custom")openCustomRequest();else if(t==="track")openTrackLookup();
+  else if(t==="search"){go("shop","All");FILT.q=v;try{render()}catch(e){}}else if(t==="url"&&/^https?:\/\//.test(v))location.href=v;}
 let CATICONS={};
 (async function(){try{const d=await bnrGetDoc("caticons");
-  CATICONS=(d&&d.icons)||{};if(Object.keys(CATICONS).length){const h=document.getElementById("catc");h&&(h._k="");renderCatCircles()}}catch(e){}})();
+  CATICONS=(d&&d.icons)||{}; window.CATCFG={hidden:(d&&d.hidden)||[],extra:(d&&d.extra)||[],order:(d&&d.order)||[]};
+  if(Object.keys(CATICONS).length||CATCFG.hidden.length||CATCFG.extra.length||CATCFG.order.length){const h=document.getElementById("catc");h&&(h._k="");renderCatCircles()}}catch(e){}})();
 </script>
 <script>
 /* products from a collector belong to their collection, even if they didn't pick it */
