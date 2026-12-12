@@ -173,5 +173,17 @@ service cloud.firestore {
       allow read: if canView() || (request.auth != null && resource.data.designer == request.auth.token.email);
       allow update, delete: if isAdmin();
     }
+    // team expenses book: only people who know the expenses password can open it (the password itself is never stored)
+    function okExpense(d) {
+      return d.keys().hasOnly(["date","cat","item","shop","amount","meters","qty","forWhat","paidBy","pay","note","by","at","receipt"])
+        && d.amount is number && d.amount > 0 && d.amount < 10000000
+        && d.date is string && d.date.size() == 10 && d.cat is string && d.cat.size() <= 40
+        && d.by is string && d.by.size() <= 40 && d.receipt is string && d.receipt.size() < 950000;
+    }
+    match /expbook/{book}/items/{id} {
+      allow read: if book == "88fe813dd8d2ec171e169fb1dda181904215a998" || canView();
+      allow create: if book == "88fe813dd8d2ec171e169fb1dda181904215a998" && okExpense(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
   }
 }
