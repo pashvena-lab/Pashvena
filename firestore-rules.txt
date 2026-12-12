@@ -191,7 +191,7 @@ service cloud.firestore {
       allow read: if expKey(book) || canView();
       allow create: if (expKey(book) || isAdmin())
         && request.resource.data.keys().hasOnly(["at","by","action","item","label","changes","before"])
-        && request.resource.data.action in ["add","edit","delete","restore"]
+        && request.resource.data.action in ["add","edit","delete","restore","login"]
         && request.resource.data.by is string && request.resource.data.by.size() <= 40;
       allow update, delete: if false;
     }

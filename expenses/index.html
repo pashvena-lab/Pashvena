@@ -219,8 +219,10 @@ $("#lockForm").onsubmit=async e=>{
   try{ ITEMS=await listAll(); }catch(x){ BOOK=null; b.disabled=false; b.textContent="Open"; err.textContent=x.message==="locked"?"Wrong password. Please try again.":"Couldn't connect. Check your internet and try again."; return; }
   ME=me; localStorage.setItem("expMe",me); sessionStorage.setItem("expBook",BOOK); open_();
 };
-function open_(){ if(document.documentElement.classList.contains("embed")) $("#outBtn").classList.add("hide"); $("#lock").classList.add("hide"); $("#app").classList.remove("hide"); $("#whoName").textContent="Hi, "+ME; initForm(); draw(); }
-function logout(){ sessionStorage.removeItem("expBook"); location.reload(); }
+const device=()=>{const u=navigator.userAgent;const os=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android phone":/Windows/.test(u)?"Windows computer":/Mac/.test(u)?"Mac":"Computer";const br=/Edg\//.test(u)?"Edge":/CriOS|Chrome\//.test(u)?"Chrome":/FxiOS|Firefox/.test(u)?"Firefox":/Safari/.test(u)?"Safari":"browser";return os+" · "+br;};
+function logLogin(){ if(document.documentElement.classList.contains("embed")||sessionStorage.getItem("expLogged")) return; sessionStorage.setItem("expLogged","1"); writeLog({at:new Date().toISOString(),by:ME,action:"login",item:"",label:device(),changes:"",before:""}); }
+function open_(){ logLogin(); if(document.documentElement.classList.contains("embed")) $("#outBtn").classList.add("hide"); $("#lock").classList.add("hide"); $("#app").classList.remove("hide"); $("#whoName").textContent="Hi, "+ME; initForm(); draw(); }
+function logout(){ sessionStorage.removeItem("expBook"); sessionStorage.removeItem("expLogged"); location.reload(); }
 const HP=new URLSearchParams(location.hash.slice(1)); if(HP.get("k")){ sessionStorage.setItem("expBook",HP.get("k")); localStorage.setItem("expMe",HP.get("n")||"Admin"); history.replaceState(null,"",location.pathname); document.documentElement.classList.add("embed"); }
 (async()=>{ const b=sessionStorage.getItem("expBook"); ME=localStorage.getItem("expMe")||""; if(b&&ME){ BOOK=b; try{ ITEMS=await listAll(); open_(); }catch(e){ sessionStorage.removeItem("expBook"); BOOK=null; } } })();
 
@@ -323,10 +325,15 @@ let LOGS=[];
 async function showLog(){
   $("#sheet").innerHTML=`<h2>🕘 Changes</h2><p class="sub">Loading…</p>`; $("#modal").classList.add("on");
   try{ LOGS=(await listLog()).sort((a,b)=>(b.at||"").localeCompare(a.at||"")); }catch(e){ $("#sheet").innerHTML=`<h2>🕘 Changes</h2><p class="sub">Couldn't load changes.</p>`; return; }
-  const ic={add:["➕","added"],edit:["✏️","edited"],delete:["🗑","deleted"],restore:["↩️","restored"]};
+  drawLog("all");
+}
+function drawLog(view){
+  const ic={add:["➕","added"],edit:["✏️","edited"],delete:["🗑","deleted"],restore:["↩️","restored"],login:["🔑","logged in"]};
+  const L=LOGS.filter(l=>view==="all"||(view==="login"?l.action==="login":l.action!=="login"));
   $("#sheet").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>🕘 Changes</h2><button class="btn line" style="width:auto;height:36px;margin:0;padding:0 14px" onclick="document.getElementById('modal').classList.remove('on')">Close</button></div>
-    <p class="sub">Every expense added, edited or deleted — with who did it and when.</p>
-    ${LOGS.length?LOGS.map(l=>{const [i,w]=ic[l.action]||["•",l.action]; let ch=[]; try{ch=JSON.parse(l.changes||"[]")}catch(e){}
+    <p class="sub">Who logged in, and every expense added, edited or deleted — with the time.</p>
+    <div class="tabs" style="margin:0 0 6px">${[["all","All"],["changes","Changes"],["login","🔑 Logins"]].map(([k,t])=>`<button class="${view===k?"on":""}" onclick="drawLog('${k}')">${t}</button>`).join("")}</div>
+    ${L.length?L.map(l=>{ if(l.action==="login") return `<div class="log"><b><span class="ic">🔑</span>${esc(l.by||"Someone")} logged in</b><small>${esc(new Date(l.at).toLocaleString("en-IN",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))} · ${esc(l.label||"")}</small></div>`;const [i,w]=ic[l.action]||["•",l.action]; let ch=[]; try{ch=JSON.parse(l.changes||"[]")}catch(e){}
       const gone=l.action==="delete"&&l.before&&!ITEMS.some(x=>x.id===l.item);
       return `<div class="log"><b><span class="ic">${i}</span>${esc(l.by||"Someone")} ${w} “${esc(l.label||"")}”</b><small>${esc(new Date(l.at).toLocaleString("en-IN",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</small>
         ${ch.length?`<ul>${ch.map(c=>`<li>${esc(c[0])}: <s style="color:#a99">${esc(c[1])}</s> → <b>${esc(c[2])}</b></li>`).join("")}</ul>`:""}
