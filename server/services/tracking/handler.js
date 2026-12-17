@@ -1,5 +1,5 @@
 // Orchestrates one parcel lookup: fetch the courier page, parse it, save history, answer the browser.
-const { tables, summaryFrom, eventsFrom } = require("./parse");
+const { tables, summaryFrom, eventsFrom, decode } = require("./parse");
 const { BASE, get, post, formFor, history } = require("./courier");
 const { remember } = require("./history");
 const { enabled } = require("../redis");

@@ -7,4 +7,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -fsS --max-time 60 https://pashvena.com/api/track-cron || true
+      # If you set CRON_SECRET in Vercel, add the same value as a GitHub secret named CRON_SECRET.
+      - run: curl -fsS --max-time 60 -H "Authorization: Bearer ${CRON_SECRET}" https://pashvena.com/api/track-cron || true
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

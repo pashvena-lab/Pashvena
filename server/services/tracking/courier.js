@@ -1,5 +1,5 @@
 // Talks to the Jetline Couriers public tracking site (cookie jar, form discovery, history page).
-const { attr, hidden } = require("./parse");
+const { attr, hidden, decode } = require("./parse");
 const BASE = "https://jetlinecouriers.in/";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 

@@ -1,5 +1,5 @@
 /* Pashvena app helper: installable + opens fast, even on weak signal.
-   __BUILD__ is replaced at build time, so every deploy gets a fresh cache and old ones are deleted. */
+   The build stamps this file with a version, so every deploy gets a fresh cache and old ones are deleted. */
 const V = "pashvena-__BUILD__";
 const CORE = ["/", "/favicon.svg", "/logo.svg", "/icon-192.png", "/icon-512.png", "/site.webmanifest", "/qr.js", ...__PRECACHE__];
 const cached = (r) => caches.match(r, { ignoreSearch: false });
