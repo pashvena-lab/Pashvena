@@ -1,0 +1,3 @@
+.bslide.bfit{position:relative;overflow:hidden;background:#2a0a12}
+.bslide.bfit::before{content:"";position:absolute;inset:-20px;background:var(--bimg) center/cover;filter:blur(18px) brightness(.55)}
+.bslide.bfit img{position:relative;object-fit:contain}

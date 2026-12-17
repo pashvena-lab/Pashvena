@@ -1,0 +1,6 @@
+/* Orders: delete an order (it stays in 🕘 History, where it can be undone) */
+(function(){const o0=orderDetail;orderDetail=function(id){const x=o0.apply(this,arguments);try{const w=document.querySelector(".modal .wiz, #modal .wiz")||[...document.querySelectorAll(".wiz")].pop();if(w&&!w.querySelector(".odel")){const d=document.createElement("div");d.className="odel";d.style.cssText="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap";
+  d.innerHTML=`<small style="color:var(--muted)">Deleted orders can be brought back from 🕘 History.</small><button class="sbtn red" style="color:#b3261e;border-color:#e3b4ae" onclick="orderDelete('${esc(id)}')">🗑 Delete order</button>`;w.appendChild(d)}}catch(e){console.warn(e)}return x}})();
+async function orderDelete(id){const o=(ORDERS||[]).find(t=>t.id===id);if(!o)return;
+  if(!confirm(`Delete order ${o.id} from ${o.name||"customer"} (${inr(o.total)})?\n\nIt will disappear from Orders and the dashboard totals. You can undo it from 🕘 History.`))return;
+  try{await Backend.del("orders",id);ORDERS=ORDERS.filter(t=>t.id!==id);closeModal();toast("🗑 Order "+id+" deleted. Undo it from 🕘 History if needed",4e3);adminTab==="orders"?adminOrders():renderAdmin()}catch(e){toast("Couldn't delete: "+(e.message||e.code))}}

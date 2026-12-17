@@ -1,0 +1,26 @@
+.cv-box{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.cv-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cv-top h3{margin:2px 0 4px;font-size:20px}
+.cv-route{display:flex;align-items:center;gap:8px;margin:10px 0;font-weight:600}
+.cv-route i{flex:1;height:2px;background:linear-gradient(90deg,var(--ink,#222) 50%,var(--line) 50%);border-radius:2px}
+.cv-ev{list-style:none;margin:10px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line)}
+.cv-ev li{position:relative;margin:0 0 16px;font-size:14px}
+.cv-ev li:before{content:"";position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.cv-ev li:first-child:before{background:#1f8a4c;box-shadow:0 0 0 4px #1f8a4c33}
+.cv-ev small{display:block;color:var(--muted)}
+.cv-tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#eaf6ee;color:#1f8a4c;white-space:nowrap}
+.cv-steps{display:flex;list-style:none;padding:0;margin:16px 0 6px;position:relative}
+.cv-steps:before{content:"";position:absolute;left:12%;right:12%;top:18px;height:2px;background:var(--line)}
+.cv-steps li{flex:1;text-align:center;position:relative;z-index:1}
+.cv-steps span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:16px;filter:grayscale(1);opacity:.6}
+.cv-steps li.done span{background:#1f8a4c;border-color:#1f8a4c;color:#fff;filter:none;opacity:1}
+.cv-steps li.now span{border-color:#7a1f2b;box-shadow:0 0 0 5px #7a1f2b22;filter:none;opacity:1}
+.cv-steps small{display:block;font-size:11px;margin-top:6px;color:var(--muted);line-height:1.2}
+.cv-steps li.done small,.cv-steps li.now small{color:var(--ink,#222);font-weight:600}
+.cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cv-grid div{background:#faf7f4;border-radius:10px;padding:8px 10px}
+.cv-grid small{display:block;color:var(--muted);font-size:11px}
+.cv-d{font-weight:600;font-size:13px}
+.cv-loc{background:#fbf1f1;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:13px}
+.cv-loc small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.cv-st{font-size:14px}

@@ -1,0 +1,10 @@
+#showroom{display:none!important}
+.toolbar:has(.pchips){flex-wrap:wrap}.toolbar .pchips{flex:0 0 100%;order:5;padding:8px 0 2px!important;text-transform:none;letter-spacing:0}.toolbar .pchips button{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;padding:7px 14px!important;font-weight:400!important}.toolbar .pchips button.on{color:#fff!important}
+.pchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pchips::-webkit-scrollbar{display:none}
+.pchips b{flex:none;align-self:center;font-size:12px;color:var(--muted);font-weight:600;margin-right:2px}
+.pchips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:13px;color:#333;white-space:nowrap;cursor:pointer}
+.pchips button.on{background:#561c24;border-color:#561c24;color:#fff}
+.fpch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.fpch button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 10px;font-size:12px;cursor:pointer}
+.fpch button.on{background:#561c24;color:#fff;border-color:#561c24}

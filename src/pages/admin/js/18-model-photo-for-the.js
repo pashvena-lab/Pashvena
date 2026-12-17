@@ -1,0 +1,3 @@
+/* Model photo for the fitting room */
+async function mpUp(inp){const f=inp.files&&inp.files[0];if(!f)return;try{W.modelImg=await blobToDataURL(await shrink(f,1200,.85,2.6e5));mpRefresh(inp)}catch(e){toast("Couldn't read that photo")}}
+function mpRefresh(el){const box=el.closest(".mphoto");if(!box)return;const r=box.querySelector(".mprow");r.innerHTML=`${W.modelImg?`<img src="${esc(W.modelImg)}" alt="">`:""}<label class="sbtn" style="cursor:pointer">${W.modelImg?"Change":"Upload"} photo<input type="file" accept="image/*" hidden onchange="mpUp(this)"></label>${W.modelImg?`<button type="button" class="sbtn" onclick="W.modelImg='';mpRefresh(this)">Remove</button>`:""}`}

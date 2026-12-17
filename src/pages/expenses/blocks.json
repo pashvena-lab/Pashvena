@@ -1,0 +1,10 @@
+[
+ {
+  "file": "css/01-styles.css",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/01-core.js",
+  "leadingNewline": true
+ }
+]

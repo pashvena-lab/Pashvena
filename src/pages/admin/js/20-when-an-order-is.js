@@ -1,0 +1,4 @@
+/* When an order is confirmed (payment checked), tell the customer by email */
+(function(){ const ss=setStatus; setStatus=async function(id,st){ const o=ORDERS.find(x=>x.id===id), before=o&&o.status; const r=await ss.apply(this,arguments);
+  try{ if(o&&st==="Confirmed"&&before!=="Confirmed"&&o.email&&typeof sendEmail==="function"){ const ok=await sendEmail({to:o.email,name:String(o.name||"").split(" ")[0],subject:`Your Pashvena order ${o.id} is confirmed`,message:`Thank you! We've received your payment and your order ${o.id} (₹${Number(o.total||0).toLocaleString("en-IN")}) is now placed and confirmed.\n\n${(o.items||[]).map(i=>`• ${i.name}${i.colour?` (${i.colour})`:""} × ${i.qty}`).join("\n")}\n\nYou can track it anytime in My orders on pashvena.com.`,link:"https://pashvena.com/"}); ok&&toast("Customer emailed: order confirmed"); } }catch(e){}
+  return r; }; })();

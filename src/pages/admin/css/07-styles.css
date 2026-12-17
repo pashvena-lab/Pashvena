@@ -1,0 +1,18 @@
+.collv2{display:grid;gap:12px;max-width:860px}
+.collv2 .hint{font-size:13px;color:var(--muted);margin:-2px 0 10px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.crow.off{opacity:.55}
+.crow .ci{width:48px;height:48px;flex:0 0 48px;border-radius:8px;overflow:hidden;background:var(--cream);display:grid;place-items:center;font-size:22px}
+.crow .ci img{width:100%;height:100%;object-fit:cover}
+.crow .cm{flex:1;min-width:0}.crow .cm i{color:#9a7a3c}.crow .cm small{color:var(--muted)}
+.crow .ca{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.cedit{display:grid;gap:10px;padding:12px;margin:0 0 10px;background:#faf7f2;border:1px solid var(--line);border-radius:10px}
+.cedit label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.cedit input:not([type=checkbox]),.cedit textarea{border:1px solid var(--line);border-radius:6px;padding:9px 10px;background:#fff;font:inherit;width:100%}
+.cedit .lbl{font-size:13px;color:var(--muted)}
+.cedit .olist{display:grid;gap:6px}.cedit .olist label{flex-direction:row;align-items:center;gap:8px;color:var(--ink,#2b1d18);font-size:14px}
+.cedit .pp{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.cedit .pp span:last-child{display:flex;gap:6px;flex-wrap:wrap}
+.cedit .acts{display:flex;gap:6px;flex-wrap:wrap}
+.addc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.addc input{flex:1;min-width:150px;border:1px solid var(--line);border-radius:6px;padding:9px 10px;font:inherit}
+@media(max-width:600px){.crow{flex-wrap:wrap}.crow .ca{width:100%;justify-content:flex-start}}

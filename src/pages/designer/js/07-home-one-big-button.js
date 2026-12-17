@@ -1,0 +1,2 @@
+/* Home: one big button to add a product */
+(function(){const d0=dsDash;dsDash=function(){const x=d0.apply(this,arguments);try{const t=$("#atab");if(t&&!t.querySelector(".bigadd"))t.insertAdjacentHTML("afterbegin",`<button class="bigadd" onclick="dsGo('add')"><span>➕</span><b>Add a new product</b><small>Photos, name and your price. Pashvena checks it, then it goes on the website.</small></button>`)}catch(e){}return x}})();

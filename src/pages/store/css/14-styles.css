@@ -1,0 +1,16 @@
+.trybtn{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 10px 0;border:0;background:linear-gradient(135deg,#5b1a24,#8a2b3a);color:#fff;border-radius:22px;padding:9px 16px;font:600 14px inherit;cursor:pointer;box-shadow:0 4px 12px -4px rgba(91,26,36,.5)}
+#trybox{position:fixed;inset:0;z-index:85;background:rgba(20,10,10,.6);display:none;align-items:center;justify-content:center;padding:12px}#trybox.on{display:flex}
+.trywin{background:#fff;border-radius:16px;width:min(460px,100%);max-height:calc(100vh - 24px);overflow:auto}
+.trybody{padding:16px;display:grid;gap:12px}
+.trypair{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;gap:6px}.trypair small{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;text-align:center}
+.tryup,.trygar{display:block;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--cream);border:2px dashed var(--line);cursor:pointer}.trygar{border-style:solid}
+.tryup img,.trygar img{width:100%;height:100%;object-fit:cover;display:block}.tryup span{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:28px;text-align:center}.tryup b{font-size:14px}.tryup i{font-style:normal;font-size:11.5px;color:var(--muted)}
+.tryplus{text-align:center;font-size:22px;color:var(--muted)}
+.trychk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#4d3c36}.trychk input{margin-top:3px}
+.trynote{font-size:12px;color:var(--muted);text-align:center;margin:0}.trytxt{text-align:center;margin:0}
+.tryerr{background:#fdecea;color:#8a1c14;border-radius:8px;padding:10px 12px;font-size:13.5px}
+.tryload{display:grid;justify-items:center;gap:8px;padding:30px 10px;text-align:center}.tryload small{color:var(--muted)}
+.tryspin{width:44px;height:44px;border-radius:50%;border:4px solid var(--cream);border-top-color:var(--maroon);animation:tryspin 1s linear infinite}@keyframes tryspin{to{transform:rotate(360deg)}}
+.tryres img{width:100%;border-radius:12px;display:block}.tryacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tryacts .btn{text-align:center;text-decoration:none}
+.trylink{background:none;border:0;color:var(--maroon);text-decoration:underline;font:inherit;cursor:pointer;justify-self:center}
+.fitinfo .trybtn{margin:0}

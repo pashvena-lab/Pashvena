@@ -1,0 +1,23 @@
+{
+  "name": "pashvena",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Pashvena by Mehvish — storefront, admin, designer portal and serverless API",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "preview": "node scripts/preview.mjs",
+    "images": "node scripts/images.mjs",
+    "lint": "eslint .",
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "sharp": "^0.34.0"
+  }
+}

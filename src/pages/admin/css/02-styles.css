@@ -1,0 +1,9 @@
+.pfilt{display:flex;gap:8px;overflow-x:auto;margin:4px 0 14px;scrollbar-width:none}
+.pfilt button{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer}
+.pfilt button i{font-style:normal;background:#f1ebe5;border-radius:10px;padding:1px 7px;margin-left:4px;font-size:12px}
+.pfilt button.on{background:var(--maroon);border-color:var(--maroon);color:#fff}.pfilt button.on i{background:#ffffff33}
+.pbadge{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;letter-spacing:.03em;padding:3px 8px;border-radius:12px;color:#fff;box-shadow:0 2px 6px #0003}
+.pbadge.live{background:#1f8a4c}.pbadge.hidden{background:#6b6461}.pbadge.pending{background:#b7791f}.pbadge.rejected{background:#b3261e}
+.arow.ps-hidden .ph img,.arow.ps-hidden .ph video{filter:grayscale(.85);opacity:.6}
+.arow.ps-hidden{background:#faf8f6}
+.sbtn.golive{background:#1f8a4c;border-color:#1f8a4c;color:#fff}

@@ -1,0 +1,49 @@
+.tv{margin-top:14px}
+.tv-hero{background:linear-gradient(135deg,#561c24,#8a3a44);color:#fff;border-radius:18px;padding:22px 18px 18px;text-align:center}
+.tv-ic{font-size:40px;line-height:1}
+.tv-hero{position:relative}
+.tv-sh{position:absolute;top:12px;right:12px;background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer}
+.tv-direct .form,.tv-direct>.sub{display:none}
+.tv-hero h3{color:#fff;margin:8px 0 4px;font-size:22px}
+.tv-hero p{margin:0;opacity:.88;font-size:14px}
+.tv-route{display:flex;align-items:center;gap:10px;margin-top:18px;font-weight:600;font-size:14px}
+.tv-bar{flex:1;height:6px;background:#ffffff40;border-radius:6px;position:relative}
+.tv-bar i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:6px}
+.tv-bar b{position:absolute;top:50%;transform:translate(-50%,-55%) scaleX(-1);font-size:22px;animation:tvb 1.6s ease-in-out infinite}
+@keyframes tvb{50%{transform:translate(-50%,-70%) scaleX(-1)}}
+.tv-steps{display:flex;list-style:none;padding:0;margin:18px 0 6px;position:relative}
+.tv-steps:before{content:"";position:absolute;left:12%;right:12%;top:15px;height:3px;background:var(--line);border-radius:3px}
+.tv-steps li{flex:1;text-align:center;position:relative}
+.tv-steps span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--line);color:var(--muted);font-weight:700;font-size:14px}
+.tv-steps li.done span{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.tv-steps li.now span{background:#561c24;border-color:#561c24;color:#fff;box-shadow:0 0 0 6px #561c2422}
+.tv-steps small{display:block;font-size:12px;margin-top:6px;color:var(--muted);line-height:1.2}
+.tv-steps li.done small,.tv-steps li.now small{color:#222;font-weight:700}
+.tv-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.tv-facts div{background:#faf6f2;border-radius:12px;padding:10px 8px;text-align:center}
+.tv-facts small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.tv-facts b{font-size:14px}
+.tv-h{margin:18px 0 10px;font-size:16px}
+.tv-eta{display:inline-block;margin-top:14px;background:#fff;color:#561c24;border-radius:14px;padding:8px 16px}
+.tv-eta small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.tv-eta b{font-size:18px}
+.tv-next .tv-dot{background:#fff;border:2px dashed #d9cfc8;filter:grayscale(.3)}
+.tv-next li:not(:last-child):before{background:repeating-linear-gradient(#d9cfc8 0 4px,transparent 4px 8px)}
+.tv-next b{color:#444}
+.tv-more{margin:16px 0 4px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:#fff}
+.tv-more summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 0;cursor:pointer;font-weight:700;font-size:15px}
+.tv-more summary::-webkit-details-marker{display:none}
+.tv-more summary i{font-style:normal;font-weight:500;font-size:12px;color:#561c24;background:#f6eeee;border-radius:20px;padding:4px 10px}
+.tv-more summary i:after{content:" ▾"}
+.tv-more[open] summary i:after{content:" ▴"}
+.tv-more[open] summary i{font-size:0;padding:4px 8px}.tv-more[open] summary i:after{font-size:12px;content:"Hide ▴"}
+.tv-more .tv-next{margin-top:2px}
+.tv-note{font-size:12px;color:var(--muted);margin:-4px 0 6px;background:#faf6f2;border-radius:10px;padding:8px 10px}
+.tv-ev{list-style:none;margin:0;padding:0}
+.tv-ev li{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.tv-ev li:not(:last-child):before{content:"";position:absolute;left:19px;top:40px;bottom:2px;width:2px;background:var(--line)}
+.tv-dot{flex:none;width:40px;height:40px;border-radius:50%;background:#f4eeea;display:grid;place-items:center;font-size:18px}
+.tv-ev li.latest .tv-dot{background:#561c24;box-shadow:0 0 0 5px #561c241f}
+.tv-ev b{display:block;font-size:15px;line-height:1.35;margin-top:2px}
+.tv-ev small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.tv-ev em{display:inline-block;font-style:normal;font-size:11px;background:#eaf6ee;color:#1f8a4c;padding:2px 8px;border-radius:20px;margin-top:6px}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pashvena Admin</title><meta name="robots" content="noindex">
+<meta name="description" content="Your design, Pashvena craft. Design your own or shop authentic handmade Kashmiri shawls, Kani & Pashmina stoles, suits and pherans from Srinagar. Free delivery in Srinagar, shipping across India and worldwide.">
+<meta name="theme-color" content="#5b1a24">
+<link rel="canonical" href="https://pashvena.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Pashvena by Mehvish","url":"https://pashvena.com/","logo":"https://pashvena.com/icon-512.png","image":"https://pashvena.com/og-image.png","description":"Handmade Kashmiri shawls, stoles, suits and pherans from Srinagar.","telephone":"+353 89 949 2810","address":{"@type":"PostalAddress","addressLocality":"Srinagar","addressRegion":"Jammu and Kashmir","addressCountry":"IN"},"sameAs":["https://www.instagram.com/pashvena"]}</script>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Pashvena by Mehvish">
+<meta property="og:title" content="Pashvena by Mehvish – Your design. Pashvena craft.">
+<meta property="og:description" content="Design your own Kashmiri shawls, suits and pherans, handmade by artisans in Kashmir. Or shop ready-to-wear pieces, delivered across India and worldwide.">
+<meta property="og:url" content="https://pashvena.com/"><meta property="og:image" content="https://pashvena.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Jost:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Jost:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Jost:wght@300;400;500;600&display=swap"></noscript>
+<!--@css/01-styles.css-->
+<!--@css/02-styles.css-->
+<!--@css/03-styles.css-->
+</head>
+<body>
+<div class="announce" id="announce">✦ Handmade in Kashmir · Free delivery in Srinagar · Delivery all over India &amp; worldwide ✦</div>
+<div class="locbar" id="locbar"></div>
+<header>
+<div class="wrap nav">
+<div style="display:flex;align-items:center;gap:10px">
+<button class="burger" onclick="toggleMob(true)" aria-label="Menu">☰</button>
+<div class="brand" style="cursor:pointer" onclick="go('top')"><img class="brandimg" src="/logo.svg" alt="PM"><b>Pashvena</b><span>by Mehvish</span></div>
+</div>
+<nav class="menu" id="menu">
+<a href="#top" onclick="event.preventDefault();go('top')">Home</a>
+<div class="dd" id="shopDD"><button class="ddbtn" onclick="go('shop','All')">Shop ▾</button><div class="ddm" id="ddCats"></div></div>
+<a href="#designer" onclick="event.preventDefault();go('designer')" id="navDesigner" style="display:none">Designers</a>
+<a href="#custom" onclick="event.preventDefault();go('custom')">Custom Design</a>
+<a href="#reviews" onclick="event.preventDefault();go('reviews')">Reviews</a>
+<a href="#story" onclick="event.preventDefault();go('story')">Our Story</a>
+<a href="#contact" onclick="event.preventDefault();go('contact')">Contact</a>
+</nav>
+<div class="right">
+<select class="cur" id="cur" onchange="setCur(this.value)" aria-label="Currency">
+<option value="INR">₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option><option value="AED">AED</option>
+</select>
+<button class="icbtn" onclick="openSearch()" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+<div class="dd acctwrap" id="acctDD"><button class="acct" id="acctBtn" onclick="acctClick()">👤 <span class="nm">Login</span></button><div class="ddm acctm" id="acctMenu"></div></div>
+<button class="icbtn" onclick="Backend.user?openAccount('wishlist'):(authNext=()=>openAccount('wishlist'),openAuth('login'))" aria-label="Liked products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 5 6.3 5c2 0 3.2 1.1 3.9 2.2.3.5.9.5 1.2 0C12.5 6.1 13.7 5 15.7 5 19 5 20.8 8.3 19.2 11.4 17 15.6 12 20 12 20z"/></svg></button>
+<button class="icbtn" onclick="openBag()" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" id="count">0</span></button>
+<button class="bagbtn" aria-hidden="true" tabindex="-1"></button>
+</div>
+</div>
+</header>
+<aside class="mobmenu" id="mob">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+<div class="brand"><img class="brandimg" src="/logo.svg" alt="PM"><b>Pashvena</b><span>by Mehvish</span></div>
+<button class="x" onclick="toggleMob(false)" aria-label="Close menu">×</button>
+</div>
+<div id="mobAcct"></div>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);font-size:15px">Currency
+<select onchange="setCur(this.value);$('#cur').value=this.value" id="mobCur" style="border:1px solid var(--line);padding:6px;background:#fff"><option value="INR">₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option><option value="AED">AED</option></select></label>
+<a href="#top" onclick="event.preventDefault();go('top')">Home</a>
+<a href="#shop" onclick="event.preventDefault();go('shop','All')">Shop all</a>
+<div class="sub" id="mobCats"></div>
+<a href="#designer" onclick="event.preventDefault();go('designer')" id="mobDesigner" style="display:none">🎨 Designers</a>
+<button class="mi" onclick="toggleMob(false);openTrackLookup()">📦 Track your order</button>
+<button class="mi installlink" style="display:none" onclick="toggleMob(false);showInstall(true)">📲 Install the app</button>
+<a href="#custom" onclick="event.preventDefault();go('custom')">Custom design request</a>
+<a href="#reviews" onclick="event.preventDefault();go('reviews')">Customer reviews</a>
+<a id="mobWa" target="_blank" rel="noopener">💬 WhatsApp support</a>
+<a href="#story" onclick="event.preventDefault();go('story')">Our Story</a>
+<a href="#contact" onclick="event.preventDefault();go('contact')">Contact</a>
+</aside>
+<main id="main">
+<div class="hero" id="top">
+<div class="wrap">
+<div class="eyebrow">Shawls · Stoles · Suits · Pherans</div>
+<h1>Your design.<br><em>Pashvena craft.</em></h1>
+<p class="hero-sub">Made by hand in Kashmir</p>
+<p>Send us a photo or an idea and our designers and artisans will make it for you, or shop pieces ready to wear. Delivered across Kashmir, India and the world.</p>
+<div class="hero-btns"><button class="btn btn-gold" onclick="openCustomRequest()">✨ Design your own</button><button class="btn btn-ghost" onclick="go('shop','All')">Shop now ↓</button></div>
+</div>
+</div>
+<div class="wrap trust">
+<div><b>100% Handmade</b>by Kashmiri artisans</div>
+<div><b>Free delivery</b>in Srinagar</div>
+<div><b>Worldwide</b>shipping to 100+ countries</div>
+</div>
+<section id="shop">
+<div class="wrap">
+<div class="ctitle"><h2 id="ctitle">All products</h2><small id="ccount"></small></div>
+<div class="chips" id="chips"></div>
+<div class="toolbar"><button onclick="openFilters()">☰ Filter <span id="fcount"></span></button>
+<select id="sortSel" onchange="SORT=this.value;render()" aria-label="Sort by">
+<option value="feat">Sort: Featured</option><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rated">Best rated</option><option value="az">A – Z</option>
+</select></div>
+<div class="active-f" id="activeF"></div>
+<div id="railHost-shop"></div>
+<div class="grid" id="grid"></div>
+</div>
+</section>
+<section id="designer" style="display:none">
+<div class="wrap">
+<div class="sec-head"><div class="eyebrow" style="color:var(--saffron)">Exclusive · Designers</div><h2 id="dTitle">Designers' Collections</h2><p>Original pieces by Pashvena's own designers, handmade in Kashmir</p></div>
+<div class="dpicker" id="dPicker"></div>
+<div id="dHead"></div>
+<div id="railHost-des"></div>
+<div class="grid" id="designerGrid"></div>
+</div>
+</section>
+<section id="custom" class="custom-band">
+<div class="wrap custom-in">
+<div class="custom-txt">
+<div class="eyebrow">Made just for you</div>
+<h2>Design your own<br><em>Pashvena.</em></h2>
+<p>Found a shawl, suit or pheran on Instagram or another shop? Upload a screenshot and tell us what you'd like. Our artisans will recreate it with premium quality, made to order with priority, at a better price than the market.</p>
+<ul class="custom-pts"><li>Share a screenshot or photo</li><li>Choose Pashvena or your favourite designer</li><li>Get your offer by email and in your account</li><li>Handmade in Kashmir, premium quality</li></ul>
+<button class="btn btn-gold" onclick="openCustomRequest()">Upload your design</button>
+</div>
+<div class="custom-art" aria-hidden="true">
+<div class="ca-card ca-1"><span>📷</span>Your screenshot</div>
+<div class="ca-arrow">→</div>
+<div class="ca-card ca-2"><span>🧵</span>Handmade for you</div>
+</div>
+</div>
+</section>
+<section id="reviews">
+<div class="wrap">
+<div class="sec-head"><h2>Customer reviews</h2><p>What our customers say about Pashvena</p></div>
+<div id="storeReviews"></div>
+</div>
+</section>
+<section class="how">
+<div class="wrap">
+<div class="sec-head"><h2>How to order</h2><p>Three easy steps</p></div>
+<div class="steps">
+<div><div class="n">1</div><b>Add to bag</b><p>Choose the pieces and colours you love</p></div>
+<div><div class="n">2</div><b>Fill your address</b><p>Add a promo code if you have one</p></div>
+<div><div class="n">3</div><b>Send on WhatsApp</b><p>We confirm your order and payment within a few hours</p></div>
+</div>
+<div class="ship">
+<div><b>🇮🇳 Kashmir &amp; all India</b><ul><li>Srinagar: free delivery</li><li>Rest of Kashmir / J&amp;K: ₹100 · Rest of India: ₹200</li><li>Pay by UPI or debit/credit card</li></ul></div>
+<div><b>🌍 International</b><ul><li>Flat shipping rate, tracked by courier</li><li>Usually 7–14 days</li><li>Pay by debit/credit card</li></ul></div>
+</div>
+</div>
+</section>
+<section id="story">
+<div class="wrap about">
+<div class="about-art" id="aboutArt"></div>
+<div>
+<div class="eyebrow" style="color:var(--saffron)">Our Story</div>
+<h2>Your design. Pashvena craft.</h2>
+<p>The name comes from <em>pashm</em>, Kashmir's finest wool. At Pashvena, you're the designer. Send us a photo, a screenshot or just an idea: a shawl you saw on Instagram, a pheran your grandmother wore, a colour you can't find anywhere. Our designers and artisans in Kashmir bring it to life, by hand, exactly the way you want it.</p>
+<p>Every piece is made with weaver and embroiderer families from Srinagar, so the artisans are paid fairly and the craft stays alive. Each one is made slowly, by hand, and no two are exactly alike.</p>
+<div class="sign">— Mehvish</div>
+</div>
+</div>
+</section>
+<section id="contact">
+<div class="wrap">
+<div class="sec-head"><h2>Need help?</h2><p>Message us for video calls, custom orders or bulk orders</p></div>
+<div class="contact">
+<a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">WhatsApp us</a>
+<a class="btn btn-line" id="igBtn" target="_blank" rel="noopener">Instagram</a>
+</div>
+<p class="contact-sub" id="contactText"></p>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<div class="fcols">
+<div><div class="brand"><img class="brandimg" src="/logo.svg" alt="PM"><b style="color:#fff">Pashvena</b><span style="color:var(--gold)">by Mehvish</span></div>
+<p style="margin:12px 0;max-width:280px">Authentic handmade Kashmiri shawls, stoles, suits &amp; pherans from Srinagar, delivered across India and worldwide.</p>
+<div class="pays"><span>UPI</span><span>VISA</span><span>MASTERCARD</span><span>RUPAY</span></div></div>
+<div><h3>Shop</h3><div id="footCats"></div><a href="#shop" onclick="event.preventDefault();go('shop','Deals')">Today's Hot Deals</a><a href="#designer" onclick="event.preventDefault();go('designer')">Designer's Collection</a><a href="#custom" onclick="event.preventDefault();openCustomRequest()">Custom design request</a></div>
+<div><h3>Customer care</h3><button onclick="openInfo('delivery')">Delivery &amp; shipping</button><button onclick="openInfo('returns')">Returns &amp; exchanges</button><button onclick="openInfo('care')">Shawl care</button><button onclick="openInfo('faq')">FAQ</button><a id="footWa" target="_blank" rel="noopener">WhatsApp support</a></div>
+<div><h3>About</h3><a href="#story" onclick="event.preventDefault();go('story')">Our story</a><a href="#reviews" onclick="event.preventDefault();go('reviews')">Customer reviews</a><a href="#contact" onclick="event.preventDefault();go('contact')">Contact us</a><a id="footIg" target="_blank" rel="noopener">Instagram</a><button onclick="openInfo('privacy')">Privacy policy</button><button onclick="openInfo('terms')">Terms of sale</button><button onclick="openTrackLookup()">Track your order</button><button class="installlink" style="display:none" onclick="showInstall(true)">📲 Install the app</button></div>
+</div>
+<div class="fbottom"><span>© <span id="yr"></span> Pashvena by Mehvish · Handmade in Kashmir, India</span></div>
+</div>
+</footer>
+<aside class="fdrawer" id="fdrawer"></aside>
+<div class="sbar" id="sbar"><div class="wrap"><input id="sq" placeholder="Search shawls, suits, colours…" oninput="doSearch(this.value)" onkeydown="if(event.key==='Enter'){applySearch()}" autocomplete="off"><button class="x" onclick="closeSearch()" aria-label="Close search">×</button></div><div class="sres" id="sres"></div></div>
+<div class="admin" id="admin"></div>
+<div class="acctpage" id="acctPage"></div>
+<div class="acctpage pdpage" id="pdPage"></div>
+<div class="acctpage rvpage" id="rvPage"></div>
+<div class="scrim" id="scrim" onclick="closeAll()"></div>
+<aside class="panel" id="bag">
+<div class="panel-head"><h3 id="bagTitle">Your Cart</h3><button class="x" onclick="closeAll()" aria-label="Close">×</button></div>
+<div class="panel-body" id="bagBody"></div>
+</aside>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<nav class="tabbar" id="tabbar" aria-label="Quick menu"></nav>
+<a class="wafab" id="wafab" href="https://wa.me/353899492810" target="_blank" rel="noopener" aria-label="WhatsApp support" onclick="this.href=waLink()"><span>Need help? Chat with us</span>
+<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.6 3 15.6c0 2.5.8 4.9 2.1 6.9L3.6 29l6.7-1.7c1.8 1 3.8 1.5 5.7 1.5 7.2 0 13-5.6 13-12.6S23.2 3 16 3zm0 23.2c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4 1 1-3.8-.2-.4c-1-1.6-1.6-3.5-1.6-5.4C5.7 10.1 10.3 5.6 16 5.6s10.3 4.5 10.3 10S21.7 26.2 16 26.2zm5.7-7.6c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.5 8.5 0 0 1-4.2-3.6c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.4c.2.2 2.4 3.6 5.8 5 2.2.9 3 1 4.1.8.7-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg></a>
+<div class="toast" id="toast"></div>
+<!--@js/01-core.js--><!--@css/04-styles.css-->
+<!--@js/02-admin-banners-posters-shown.js-->
+
+<!--@css/05-styles.css-->
+<!--@js/03-collections-curated-sets-like.js-->
+
+<!--@css/06-styles.css-->
+<!--@js/04-admin-home-icons-upload.js-->
+<!--@js/05-designers-page-add-a.js-->
+<!--@js/06-admin-approve-access-requests.js-->
+<!--@js/07-collections-page-access-requests.js-->
+<!--@js/08-v2-collections-page-is.js-->
+<!--@css/07-styles.css-->
+<!--@js/09-v3-open-a-collection.js-->
+<!--@css/08-styles.css-->
+<!--@js/10-edit-product-show-in.js-->
+<!--@js/11-category-pictures-set-by.js-->
+<!--@js/12-admin-a-margin-for.js-->
+<!--@js/13-speed-after-saving-a.js-->
+<!--@js/14-orders-delete-an-order.js-->
+<!--@js/15-orders-list-on-each.js-->
+<!--@js/16-banners-the-3-built.js-->
+<!--@js/17-test-email-always-says.js-->
+<!--@js/18-model-photo-for-the.js-->
+<!--@css/09-styles.css-->
+
+<!--@js/19-expenses-team-expenses-book.js-->
+
+<!--@js/20-when-an-order-is.js-->
+</body></html>

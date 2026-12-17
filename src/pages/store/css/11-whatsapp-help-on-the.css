@@ -1,0 +1,4 @@
+/* WhatsApp help on the left, Ask assistant on the right */
+.wafab{right:auto!important;left:18px!important}
+#asfab{bottom:22px}
+@media(max-width:760px){#asfab{bottom:calc(80px + env(safe-area-inset-bottom))}}

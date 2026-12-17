@@ -1,0 +1,118 @@
+[
+ {
+  "file": "css/01-styles.css",
+  "leadingNewline": false
+ },
+ {
+  "file": "css/02-styles.css",
+  "leadingNewline": true
+ },
+ {
+  "file": "css/03-styles.css",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/01-core.js",
+  "leadingNewline": false
+ },
+ {
+  "file": "css/04-styles.css",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/02-admin-banners-posters-shown.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "css/05-styles.css",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/03-collections-curated-sets-like.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "css/06-styles.css",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/04-admin-home-icons-upload.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/05-designers-page-add-a.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/06-admin-approve-access-requests.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/07-collections-page-access-requests.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/08-v2-collections-page-is.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "css/07-styles.css",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/09-v3-open-a-collection.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "css/08-styles.css",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/10-edit-product-show-in.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/11-category-pictures-set-by.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/12-admin-a-margin-for.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/13-speed-after-saving-a.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/14-orders-delete-an-order.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/15-orders-list-on-each.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/16-banners-the-3-built.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/17-test-email-always-says.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/18-model-photo-for-the.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "css/09-styles.css",
+  "leadingNewline": false
+ },
+ {
+  "file": "js/19-expenses-team-expenses-book.js",
+  "leadingNewline": true
+ },
+ {
+  "file": "js/20-when-an-order-is.js",
+  "leadingNewline": true
+ }
+]

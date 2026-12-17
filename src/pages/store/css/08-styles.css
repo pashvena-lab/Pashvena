@@ -1,0 +1,3 @@
+body:not(.vw-des) #designer{display:none!important}
+body:not(.vw-colls) #collsec{display:none!important}
+body.vw-des #main>*:not(#designer),body.vw-colls #main>*:not(#collsec){display:none!important}

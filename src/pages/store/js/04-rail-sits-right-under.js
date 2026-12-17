@@ -1,0 +1,3 @@
+/* Rail sits right under the posters, above the category circles */
+(function(){const m=document.getElementById("main"),c=document.getElementById("catc");if(m&&!document.getElementById("railHost-shop")){const d=document.createElement("div");d.id="railHost-shop";c?m.insertBefore(d,c):m.insertBefore(d,m.firstChild);try{RAILS.shop&&(RAILS.shop.key="")}catch(e){}render()}
+  const g0=go;go=function(e,t){const x=g0.apply(this,arguments);if(e==="shop"){const r=document.getElementById("railHost-shop");if(r&&r.firstElementChild)window.scrollTo({top:r.getBoundingClientRect().top+window.scrollY-70,behavior:"smooth"})}return x}})();
