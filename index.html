@@ -1380,4 +1380,23 @@ body:has(#frp.on) .wafab{opacity:0;pointer-events:none}
   mo.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
+<script>
+/* Live activity: record what a visitor does (bag, likes, checkout) and ping Uffan */
+(function(){
+  if(typeof ADMIN_BUILD!=="undefined"||typeof DESIGNER_BUILD!=="undefined") return;
+  const first=()=>{ try{ return String((Backend.profile&&Backend.profile.name)||"").split(" ")[0].slice(0,30); }catch(e){ return ""; } };
+  const sid=()=>sessionStorage.getItem("pv_sid")||"";
+  function ping(type,text){ try{ const r=VIS.rec||{}; const b=JSON.stringify({type,text:String(text||"").slice(0,120),who:first(),city:r.city||(LOC&&LOC.city)||"",device:r.device||"",src:type==="arrive"?(r.src||""):"",sid:sid()});
+      if(navigator.sendBeacon) navigator.sendBeacon("/api/notify",new Blob([b],{type:"application/json"})); else fetch("/api/notify",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}); }catch(e){} }
+  window.vAct=function(type,text){ if(VIS.off||!VIS.rec) return; const w=first(); if(w) VIS.rec.who=w;
+    VIS.rec.acts=(VIS.rec.acts||[]).concat(type+"|"+String(text||"").slice(0,60)+"|"+Date.now()).slice(-30); try{ saveVisit(); }catch(e){} ping(type,text); };
+  // someone arrived (once per visit)
+  if(!sessionStorage.getItem("pv_arrived")){ sessionStorage.setItem("pv_arrived","1"); setTimeout(()=>{ if(VIS.rec&&!VIS.off){ vAct("arrive",""); } },6000); }
+  const pname=id=>{ try{ return (byId(id)||{}).name||""; }catch(e){ return ""; } };
+  const a0=add; add=function(id,ci){ const n=bag.reduce((a,x)=>a+x.qty,0); const r=a0.apply(this,arguments); if(bag.reduce((a,x)=>a+x.qty,0)>n) vAct("cart",pname(id)); return r; };
+  const w0=toggleWish; toggleWish=async function(id){ const had=wishIds().includes(id); const r=await w0.apply(this,arguments); if(!had&&wishIds().includes(id)) vAct("like",pname(id)); return r; };
+  const v0=vEvent; vEvent=function(t,x){ const r=v0.apply(this,arguments); try{ if(t==="checkout") vAct("checkout",bag.map(b=>pname(b.id)).filter(Boolean).slice(0,3).join(", ")); if(t==="order"&&x) vAct("order",(x.id||"")+" · "+(typeof inr==="function"?inr(x.total||0):"")); }catch(e){} return r; };
+})();
+</script>
 </body></html>

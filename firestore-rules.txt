@@ -155,7 +155,8 @@ service cloud.firestore {
     }
     // anonymous visit counts: any visitor's browser can record its own visit; only admins can read them
     function okVisit(d) {
-      return d.keys().hasOnly(["vid","start","last","src","how","landing","device","country","city","isNew","pages","views","carts","checkout","order","member"])
+      return d.keys().hasOnly(["vid","start","last","src","how","landing","device","country","city","isNew","pages","views","carts","checkout","order","member","who","acts"])
+        && (!("acts" in d) || (d.acts is list && d.acts.size() <= 30)) && (!("who" in d) || (d.who is string && d.who.size() <= 30))
         && d.vid is string && d.vid.size() < 30 && d.views is list && d.views.size() <= 40
         && d.src is string && d.src.size() <= 60 && d.city is string && d.city.size() <= 40;
     }
